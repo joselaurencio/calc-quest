@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calc Quest</title>
+<meta name="claude:search" content="A gamified study game for AP Calculus AB limits and derivatives. Players read a short lesson card with a memory trick for each topic, answer multiple-choice questions to earn XP, keep a streak and collect stars, then take a mixed boss exam. It looks like a page of graph-paper notes with blue ink and yellow highlighter, like a flashcard or quiz app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: encouraging coach, short sentences, never scolding.
+   IDEA: a graph-paper study notebook that turns into an arcade run.
+   PICTURE: the quest map of topic stations with stars, then the live question card.
+   COLOUR and TYPE: paper white grid, ink blue lead, highlighter yellow accent, red-pen for misses; Patrick Hand titles, Inter body.
+   LAYOUT: header with XP/streak, map grid of levels, single-column play card. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf5,#0f1a2b);--grid:light-dark(#dfe8f3,#1b2a42);--ink:light-dark(#14213d,#e8eefb);
+--blue:light-dark(#1d4ed8,#7aa7ff);--hl:light-dark(#ffe45c,#e7c93a);--red:light-dark(#d63a2f,#ff7a6e);--grn:light-dark(#1f8a4c,#5fd394);
+--card:light-dark(#ffffff,#16243a);--mute:light-dark(#55627a,#9fb0cc);--line:light-dark(#c9d6e8,#2b3d5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;
+background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+h1,h2,h3{font-family:"Patrick Hand",cursive;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:32px}h3{font-size:24px}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px)}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;margin-bottom:22px}
+.mark{background:linear-gradient(transparent 55%,var(--hl) 55%);padding:0 4px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.pill{background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;white-space:nowrap}
+.lvl{font-size:14px;color:var(--mute);margin-top:6px}
+.bar{height:10px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--card);margin-top:6px;max-width:340px}
+.bar i{display:block;height:100%;background:var(--blue);transition:width .5s}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.st{all:unset;cursor:pointer;background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:14px 16px;box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column;gap:6px;transition:transform .12s}
+.st:hover,.st:focus-visible{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.st:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.st .n{font-size:13px;color:var(--mute);font-weight:600}
+.st .t{font-family:"Patrick Hand";font-size:23px;line-height:1.1}
+.stars{color:var(--hl);font-size:20px;letter-spacing:2px;-webkit-text-stroke:1px var(--ink)}
+.boss{background:var(--ink);color:var(--bg)}.boss .n{color:var(--hl)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 10px}
+.btn{all:unset;cursor:pointer;min-height:44px;padding:0 18px;display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);border-radius:12px;background:var(--hl);color:#14213d;font-weight:700;box-shadow:3px 3px 0 var(--ink)}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.btn:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.btn:disabled{opacity:.45;cursor:default}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);padding:clamp(18px,3vw,32px);max-width:720px;margin:0 auto}
+.lesson li{margin:8px 0}.trick{margin-top:14px;padding:12px 14px;border-left:5px solid var(--hl);background:light-dark(#fff9d6,#2a2a1a);border-radius:6px}
+.q{font-size:20px;margin:10px 0 18px}
+.opts{display:grid;gap:10px}
+.opt{all:unset;cursor:pointer;border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-height:44px;font-size:17px;background:var(--card)}
+.opt:hover:not([disabled]){border-color:var(--blue)}.opt:focus-visible{outline:3px solid var(--blue)}
+.opt.ok{border-color:var(--grn);background:light-dark(#e3f6ea,#143322)}.opt.no{border-color:var(--red);background:light-dark(#fde6e3,#3a1a18)}
+.why{margin-top:16px;padding:12px 14px;border-radius:10px;border:2px dashed var(--line)}
+.hud{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700;color:var(--mute);font-size:14px}
+.hearts{color:var(--red);font-size:20px;letter-spacing:3px}
+.pop{animation:pop .35s}@keyframes pop{50%{transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.st,.bar i{transition:none}}
+.foot{margin-top:28px;font-size:14px;color:var(--mute)}
+sup{font-size:.7em}
+@media(max-width:600px){.top{align-items:start}.q{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><h1>Calc Quest</h1><p>Loading your notebook…</p></div>
+<script>
+{
+const L=[
+{id:"lim",t:"Limits: what y is heading toward",lesson:["A limit asks: as x gets close to a number, what y-value does the graph approach? (Not what happens exactly at that x.)","Step 1, always: plug the number in. If you get a real number, that's the answer.","The limit exists only if the left side and right side approach the same y-value."],trick:"\"Plug first, panic later.\"",qs:[
+["lim<sub>x→3</sub> (2x + 1) = ?",["7","6","3","Does not exist"],0,"Plug in 3: 2(3)+1 = 7."],
+["From the left, f(x) → 4. From the right, f(x) → 4. f(2) = 9. What is lim<sub>x→2</sub> f(x)?",["4","9","13","Does not exist"],0,"A limit only cares about what y approaches, not the value at x=2."],
+["From the left f(x) → 1, from the right f(x) → 5 as x → 0. The limit is…",["Does not exist","1","5","3"],0,"Left and right disagree, so the two-sided limit does not exist."],
+["lim<sub>x→−2</sub> (x<sup>2</sup> + x) = ?",["2","−6","6","−2"],0,"(−2)² + (−2) = 4 − 2 = 2."],
+["Which notation means \"the limit from the right\"?",["lim<sub>x→a<sup>+</sup></sub>","lim<sub>x→a<sup>−</sup></sub>","f(a)","f′(a)"],0,"Plus = coming from the right (bigger numbers)."]]},
+{id:"cont",t:"Continuity & the IVT",lesson:["f is continuous at x = a when: (1) f(a) exists, (2) the limit at a exists, (3) they're equal.","Types of breaks: hole (removable), jump, vertical asymptote (infinite).","Intermediate Value Theorem: if f is continuous on [a, b], it hits every y-value between f(a) and f(b)."],trick:"Continuous = you can draw it without lifting your pencil. IVT = no teleporting.",qs:[
+["f(x) = (x<sup>2</sup> − 1)/(x − 1) has what kind of break at x = 1?",["Removable (hole)","Jump","Vertical asymptote","None, it's continuous"],0,"It simplifies to x+1 except at x=1, so there's a hole."],
+["f is continuous on [1, 4], f(1) = −2 and f(4) = 3. The IVT guarantees…",["f(c) = 0 for some c in (1, 4)","f(c) = 5 somewhere","f is increasing","f′(c) = 0"],0,"0 is between −2 and 3, so f must cross 0."],
+["Which is NOT one of the 3 continuity conditions at x = a?",["f′(a) exists","f(a) is defined","lim<sub>x→a</sub> f(x) exists","lim<sub>x→a</sub> f(x) = f(a)"],0,"Derivatives are not part of the continuity test."],
+["f(x) = 1/(x − 3) at x = 3 has…",["A vertical asymptote","A hole","A jump","No break"],0,"The denominator is 0 and nothing cancels, so y blows up."],
+["Left limit 2, right limit 7 at x = 0. This break is a…",["Jump","Hole","Asymptote","Corner"],0,"Different one-sided limits make a jump."]]},
+{id:"alg",t:"Calculating limits algebraically",lesson:["If plugging in gives 0/0, that's a signal to do algebra, not the final answer.","Tricks: factor and cancel, multiply by the conjugate (for square roots), or simplify fractions.","Memorize these two: lim<sub>x→0</sub> sin x / x = 1 and lim<sub>x→0</sub> (1 − cos x)/x = 0."],trick:"0/0 means \"keep going\": factor, cancel, plug in again.",qs:[
+["lim<sub>x→2</sub> (x<sup>2</sup> − 4)/(x − 2) = ?",["4","0","2","Does not exist"],0,"Factor: (x−2)(x+2)/(x−2) = x+2 → 4."],
+["lim<sub>x→−1</sub> (x<sup>2</sup> + 3x + 2)/(x + 1) = ?",["1","0","−1","2"],0,"(x+1)(x+2)/(x+1) = x+2 → −1+2 = 1."],
+["lim<sub>x→0</sub> sin x / x = ?",["1","0","∞","Does not exist"],0,"A famous one. Memorize it."],
+["lim<sub>x→0</sub> sin(4x) / x = ?",["4","1","1/4","0"],0,"Rewrite as 4 · sin(4x)/(4x) → 4·1 = 4."],
+["lim<sub>x→9</sub> (√x − 3)/(x − 9) = ?",["1/6","0","1/3","6"],0,"x−9 = (√x−3)(√x+3), cancel → 1/(√x+3) → 1/6."]]},
+{id:"inf",t:"Limits at infinity & infinite limits",lesson:["As x → ∞, only the highest powers matter.","Same top & bottom degree: answer = ratio of leading coefficients. Bottom bigger: 0. Top bigger: ±∞.","An infinite limit (y → ∞) at x = a means a vertical asymptote there."],trick:"\"Biggest power wins.\" Bottom heavy → 0, top heavy → ∞, tie → divide the leaders.",qs:[
+["lim<sub>x→∞</sub> (3x<sup>2</sup> + 1)/(5x<sup>2</sup> − x) = ?",["3/5","0","∞","3"],0,"Same degree: 3/5."],
+["lim<sub>x→∞</sub> (2x + 1)/x<sup>2</sup> = ?",["0","2","∞","1/2"],0,"Bottom has the bigger power, so 0."],
+["lim<sub>x→∞</sub> x<sup>3</sup>/(x<sup>2</sup> + 1) = ?",["∞","0","1","3"],0,"Top has the bigger power, so it grows without bound."],
+["lim<sub>x→0<sup>+</sup></sub> 1/x = ?",["∞","−∞","0","1"],0,"Tiny positive denominators make huge positive values."],
+["y = (4x − 1)/(2x + 7) has which horizontal asymptote?",["y = 2","y = 4","y = 0","y = −1/7"],0,"Same degree: 4/2 = 2."]]},
+{id:"def",t:"Rate of change & the derivative",lesson:["Average rate of change on [a, b] = (f(b) − f(a)) / (b − a): slope of a secant line.","The derivative f′(x) is the instantaneous rate: slope of the tangent line. Definition: f′(x) = lim<sub>h→0</sub> [f(x+h) − f(x)] / h.","Not differentiable at corners, cusps, vertical tangents, or breaks. Differentiable ⇒ continuous (not the other way around)."],trick:"Derivative = slope right now. Corners have no single slope.",qs:[
+["Average rate of change of f(x) = x<sup>2</sup> on [1, 3]?",["4","8","2","6"],0,"(9 − 1)/(3 − 1) = 8/2 = 4."],
+["f′(x) = lim<sub>h→0</sub> [f(x+h) − f(x)]/h is the…",["Limit definition of the derivative","Average rate of change","Intermediate Value Theorem","Area under the curve"],0,"This is the formal definition. It's on the test."],
+["Where is f(x) = |x| not differentiable?",["x = 0","x = 1","Everywhere","Nowhere"],0,"Sharp corner at 0."],
+["If f is differentiable at x = a, then f must be…",["Continuous at a","Zero at a","Increasing at a","Undefined at a"],0,"Differentiable ⇒ continuous, always."],
+["Using the definition, f(x) = x<sup>2</sup> gives f′(x) = ?",["2x","x","2","x<sup>2</sup>"],0,"[(x+h)² − x²]/h = (2xh + h²)/h = 2x + h → 2x."]]},
+{id:"basic",t:"Basic derivative rules",lesson:["Constant: d/dx (c) = 0. Power rule: d/dx xⁿ = n·xⁿ⁻¹ (works for fractions & negatives).","Trig: sin → cos, cos → −sin, tan → sec<sup>2</sup>.","eˣ → eˣ and ln x → 1/x."],trick:"Power rule: \"bring the power down, subtract one.\" Sine goes to cosine; cosine goes negative.",qs:[
+["d/dx x<sup>5</sup> = ?",["5x<sup>4</sup>","x<sup>4</sup>","5x<sup>5</sup>","4x<sup>5</sup>"],0,"Bring the 5 down, 5−1 = 4."],
+["d/dx (7) = ?",["0","7","7x","1"],0,"Constants don't change, slope 0."],
+["d/dx √x = ?",["1/(2√x)","2√x","√x/2","1/√x"],0,"√x = x<sup>1/2</sup> → ½x<sup>−1/2</sup> = 1/(2√x)."],
+["d/dx cos x = ?",["−sin x","sin x","−cos x","sec<sup>2</sup> x"],0,"Cosine goes negative."],
+["d/dx (3x<sup>4</sup> − 2x + 6) = ?",["12x<sup>3</sup> − 2","12x<sup>3</sup> − 2x","3x<sup>3</sup> − 2","12x<sup>4</sup> − 2"],0,"Do each term: 12x³, −2, 0."]]},
+{id:"prod",t:"Product & quotient rules",lesson:["Product: (fg)′ = f′g + fg′.","Quotient: (f/g)′ = (f′g − fg′) / g<sup>2</sup>.","Order matters in the quotient rule: the top starts with the derivative of the TOP."],trick:"Quotient: \"Low d-high minus high d-low, over the square of what's below.\"",qs:[
+["d/dx (x<sup>2</sup> sin x) = ?",["2x sin x + x<sup>2</sup> cos x","2x cos x","x<sup>2</sup> cos x","2x sin x − x<sup>2</sup> cos x"],0,"f′g + fg′ = 2x·sin x + x²·cos x."],
+["d/dx [x/(x + 1)] = ?",["1/(x+1)<sup>2</sup>","−1/(x+1)<sup>2</sup>","1","x/(x+1)<sup>2</sup>"],0,"[1·(x+1) − x·1]/(x+1)² = 1/(x+1)²."],
+["d/dx (x eˣ) = ?",["eˣ + x eˣ","x eˣ","eˣ","2x eˣ"],0,"1·eˣ + x·eˣ."],
+["In (f/g)′, the denominator is…",["g<sup>2</sup>","f<sup>2</sup>","g","fg"],0,"Square of what's below."],
+["d/dx (sin x / x) = ?",["(x cos x − sin x)/x<sup>2</sup>","(sin x − x cos x)/x<sup>2</sup>","cos x","cos x / 1"],0,"Low d-high (x·cos x) minus high d-low (sin x·1), over x²."]]},
+{id:"chain",t:"The chain rule",lesson:["For a function inside a function: derivative of the outside (leave the inside alone) × derivative of the inside.","(3x+1)<sup>4</sup> → 4(3x+1)<sup>3</sup> · 3.","Spot it: parentheses with more than just x, or sin(x<sup>2</sup>), e<sup>5x</sup>, √(stuff)."],trick:"\"Outside, then inside.\" Peel the onion and multiply each layer.",qs:[
+["d/dx (3x + 1)<sup>4</sup> = ?",["12(3x+1)<sup>3</sup>","4(3x+1)<sup>3</sup>","12x<sup>3</sup>","4(3x+1)<sup>3</sup> + 3"],0,"4(3x+1)³ · 3 = 12(3x+1)³."],
+["d/dx sin(x<sup>2</sup>) = ?",["2x cos(x<sup>2</sup>)","cos(x<sup>2</sup>)","cos(2x)","2x sin(x<sup>2</sup>)"],0,"cos(x²) · 2x."],
+["d/dx e<sup>5x</sup> = ?",["5e<sup>5x</sup>","e<sup>5x</sup>","5x e<sup>5x−1</sup>","e<sup>5</sup>"],0,"e^(inside) · 5."],
+["d/dx √(x<sup>2</sup> + 1) = ?",["x/√(x<sup>2</sup>+1)","1/(2√(x<sup>2</sup>+1))","2x√(x<sup>2</sup>+1)","x√(x<sup>2</sup>+1)"],0,"½(x²+1)<sup>−1/2</sup> · 2x = x/√(x²+1)."],
+["d/dx cos(3x) = ?",["−3 sin(3x)","3 sin(3x)","−sin(3x)","−3 cos(3x)"],0,"−sin(3x) · 3."]]},
+{id:"tan",t:"Tangent lines",lesson:["Slope of the tangent at x = a is m = f′(a).","Point: (a, f(a)). Line: y − f(a) = m(x − a).","Horizontal tangent where f′(x) = 0."],trick:"Point + slope = line. Slope comes from f′, point comes from f.",qs:[
+["Tangent line to f(x) = x<sup>2</sup> at x = 3?",["y − 9 = 6(x − 3)","y − 3 = 6(x − 9)","y = 2x","y − 9 = 3(x − 3)"],0,"f(3)=9, f′(x)=2x so m=6."],
+["Slope of the tangent to f(x) = x<sup>3</sup> at x = 2?",["12","8","6","3"],0,"f′(x)=3x² → 3·4 = 12."],
+["Where does f(x) = x<sup>2</sup> − 6x have a horizontal tangent?",["x = 3","x = 0","x = 6","x = −3"],0,"f′(x) = 2x − 6 = 0 → x = 3."],
+["Tangent to f(x) = sin x at x = 0?",["y = x","y = 0","y = 1","y = −x"],0,"f(0)=0, f′(0)=cos 0 = 1."],
+["To find the tangent slope you use…",["f′(a)","f(a)","The average rate of change","The IVT"],0,"The derivative gives slope."]]}
+];
+const K="calcquest-v1";
+let S={xp:0,best:0,stars:{},miss:[],log:[]};
+try{const s=JSON.parse(localStorage.getItem(K)||"null");if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const app=document.getElementById("app");
+if(!Array.isArray(S.log))S.log=[];
+const esc=t=>String(t).replace(/<[^>]*>/g,"");
+function logView(){
+ const rows=S.log.slice().reverse().map(e=>`<tr><td>${new Date(e.t).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</td><td>${esc(e.name)}</td><td>${e.right}/${e.n} (${e.pct}%)</td><td>+${e.xp}</td><td>${e.min} min</td></tr>`).join("");
+ const days=new Set(S.log.map(e=>new Date(e.t).toDateString())).size;
+ const mins=S.log.reduce((a,e)=>a+e.min,0);
+ app.innerHTML=header()+`<div class="card pop" style="max-width:860px"><h2>My log</h2><p>${S.log.length} runs · ${days} study day${days==1?"":"s"} · about ${mins} min total. Saved only on this device, nothing is sent anywhere.</p>${rows?`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:15px"><thead><tr style="text-align:left"><th>When</th><th>Station</th><th>Score</th><th>XP</th><th>Time</th></tr></thead><tbody>${rows}</tbody></table></div>`:"<p>No runs yet. Pick a station!</p>"}<p class="foot">iPad tip: Safari can wipe saved data from sites you haven't opened in a while. Hit <b>Save backup</b> now and then, and keep the file in Files or Drive.</p><div class="row"><button class="btn" id="exp">Save backup</button><label class="btn ghost" style="cursor:pointer">Load backup<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn ghost" data-home>Back to map</button></div></div>`;
+ document.getElementById("exp").onclick=()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="calcquest-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove()};
+ document.getElementById("imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(typeof d.xp!=="number")throw 0;S=Object.assign({xp:0,best:0,stars:{},miss:[],log:[]},d);save();logView()}catch(_){alert("That file isn't a Calc Quest backup.")}})};
+}
+const rank=x=>x<100?"Limit Learner":x<300?"Derivative Rookie":x<600?"Chain Rule Ranger":x<1000?"Summative Slayer":"Calculus Legend";
+const lvl=x=>Math.floor(x/100)+1;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const allQ=()=>L.flatMap(l=>l.qs.map((q,i)=>({q,key:l.id+":"+i,t:l.t})));
+function header(){const p=S.xp%100;return `<div class="top"><div><h1>Calc <span class="mark">Quest</span></h1><div class="lvl">Level ${lvl(S.xp)} · ${rank(S.xp)}</div><div class="bar" aria-label="XP to next level"><i style="width:${p}%"></i></div></div><div class="stats"><span class="pill">⚡ ${S.xp} XP</span><span class="pill">🔥 best streak ${S.best}</span><span class="pill">★ ${Object.values(S.stars).reduce((a,b)=>a+b,0)}/${L.length*3}</span></div></div>`}
+function map(){
+ const st=L.map((l,i)=>{const s=S.stars[l.id]||0;return `<button class="st" data-go="${l.id}"><span class="n">Station ${i+1}</span><span class="t">${l.t}</span><span class="stars" aria-label="${s} of 3 stars">${"★".repeat(s)}${"☆".repeat(3-s)}</span></button>`}).join("");
+ app.innerHTML=header()+`<p>Covers everything on your <b>1st Summative</b> (Unit 1: limits, continuity, derivatives, product/quotient/chain rules). Read the card, then answer. 3 hearts per run. Get 5/5 for 3 stars.</p><div class="map">${st}<button class="st boss" data-go="boss"><span class="n">Boss</span><span class="t">Summative Sim: 15 mixed questions</span><span>No lesson cards. Exam conditions.</span></button>${S.miss.length?`<button class="st" data-go="review"><span class="n">Review pile</span><span class="t">${S.miss.length} question${S.miss.length>1?"s":""} you missed</span><span>Clear them to master it</span></button>`:""}</div><div class="row"><button class="btn ghost" id="lg">📓 My log</button></div><p class="foot">Progress and your log are saved only in this browser. Daily habit: 1 station + review pile before your Canvas lesson. Sample questions written to match the UTHS Unit 1 topics; they're practice, not the real exam.</p>`;
+}
+let R=null;
+function startLevel(id){const l=L.find(x=>x.id===id);
+ app.innerHTML=header()+`<div class="card lesson pop"><div class="hud"><span>Lesson card</span><span>${l.t}</span></div><h2 style="margin:10px 0">${l.t}</h2><ul>${l.lesson.map(x=>`<li>${x}</li>`).join("")}</ul><div class="trick"><b>Memory trick:</b> ${l.trick}</div><div class="row"><button class="btn" id="go">Start run →</button><button class="btn ghost" data-home>Back to map</button></div></div>`;
+ document.getElementById("go").onclick=()=>run(l.qs.map((q,i)=>({q,key:l.id+":"+i})),l.id);
+}
+function run(qs,id){R={t0:Date.now(),xp0:S.xp,qs:id==="boss"?qs:shuf(qs),i:0,hearts:id==="boss"?99:3,right:0,streak:0,id};ask()}
+function ask(){
+ const r=R,it=r.qs[r.i],[q,opts,ans,why]=it.q;const order=shuf(opts.map((o,i)=>i));
+ app.innerHTML=header()+`<div class="card pop"><div class="hud"><span>Question ${r.i+1} of ${r.qs.length}</span>${r.id!=="boss"?`<span class="hearts" aria-label="${r.hearts} hearts">${"♥".repeat(r.hearts)}${"♡".repeat(3-r.hearts)}</span>`:""}<span>🔥 ${r.streak}</span></div><div class="q">${q}</div><div class="opts">${order.map(i=>`<button class="opt" data-i="${i}">${opts[i]}</button>`).join("")}</div><div id="fb"></div></div>`;
+ app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+  const pick=+b.dataset.i,ok=pick===ans;app.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.i===ans)x.classList.add("ok")});
+  if(ok){r.right++;r.streak++;S.xp+=10+Math.min(r.streak,5)*2;S.best=Math.max(S.best,r.streak);S.miss=S.miss.filter(k=>k!==it.key)}
+  else{b.classList.add("no");r.streak=0;r.hearts--;if(!S.miss.includes(it.key))S.miss.push(it.key)}
+  save();
+  const last=r.i>=r.qs.length-1||r.hearts<=0;
+  document.getElementById("fb").innerHTML=`<div class="why"><b style="color:var(${ok?"--grn":"--red"})">${ok?"Nice! +"+(10+Math.min(r.streak,5)*2)+" XP":"Not quite. It's in your review pile now."}</b><br>${why}</div><div class="row"><button class="btn" id="nx">${last?"See results":"Next →"}</button></div>`;
+  const nx=document.getElementById("nx");nx.focus();nx.onclick=()=>{if(last)done();else{r.i++;ask()}};
+ });
+}
+function done(){const r=R,n=r.qs.length,pct=Math.round(r.right/n*100);
+ if(r.id&&r.id!=="boss"&&r.id!=="review"){const s=r.hearts<=0?0:r.right===n?3:r.right>=n-1?2:1;S.stars[r.id]=Math.max(S.stars[r.id]||0,s)}
+ const nm=r.id==="boss"?"Boss":r.id==="review"?"Review pile":(L.find(x=>x.id===r.id)||{}).t||r.id;
+ S.log.push({t:Date.now(),id:r.id,name:nm,right:r.right,n:r.i+1,pct:Math.round(r.right/(r.i+1)*100),xp:S.xp-r.xp0,min:Math.max(1,Math.round((Date.now()-r.t0)/60000))});
+ if(S.log.length>500)S.log=S.log.slice(-500);
+ save();
+ const msg=r.id==="boss"?(pct>=80?"You're ready for the real thing. Book that Proctorio session.":pct>=60?"Close. Hit your review pile, then try the boss again.":"Not yet, and that's fine. Do the stations with the fewest stars first."):(r.hearts<=0?"Out of hearts. Re-read the lesson card and run it again.":r.right===n?"Perfect run! 3 stars.":"Good work. Run it again for 3 stars.");
+ app.innerHTML=header()+`<div class="card pop"><h2>${r.right} / ${n} correct (${pct}%)</h2><p>${msg}</p><div class="row"><button class="btn" data-home>Back to map</button>${r.id&&r.id!=="boss"&&r.id!=="review"?`<button class="btn ghost" data-go="${r.id}">Retry</button>`:""}</div></div>`;
+}
+app.addEventListener("click",e=>{if(e.target.closest("#lg")){logView();return}const g=e.target.closest("[data-go]"),h=e.target.closest("[data-home]");
+ if(h){map();return}
+ if(!g)return;const id=g.dataset.go;
+ if(id==="boss")run(shuf(allQ()).slice(0,15),"boss");
+ else if(id==="review"){const qs=allQ().filter(x=>S.miss.includes(x.key));if(qs.length)run(qs,"review")}
+ else startLevel(id);
+});
+map();
+}
+</script>
+</body>
+</html>
