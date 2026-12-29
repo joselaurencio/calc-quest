@@ -59,6 +59,18 @@ h1{font-size:clamp(34px,6vw,52px)}h2{font-size:32px}h3{font-size:24px}
 .foot{margin-top:28px;font-size:14px;color:var(--mute)}
 sup{font-size:.7em}
 @media(max-width:600px){.top{align-items:start}.q{font-size:18px}}
+/* Word Bank */
+.pic{width:100%;max-width:300px;display:block;margin:12px 0}.pic *{fill:none;stroke-linecap:round}.pic .ax{stroke:var(--mute);stroke-width:1.5}.pic .c{stroke:var(--blue);stroke-width:3.5}.pic .a{stroke:var(--mute);stroke-width:2}.pic .h{stroke:var(--mute);stroke-width:1.5;stroke-dasharray:4 4}.pic .s{stroke:var(--red);stroke-width:2.5}.pic .d{fill:var(--ink)}.pic .o{fill:var(--card);stroke:var(--ink);stroke-width:2.5}.pic .f{fill:var(--hl);opacity:.7}
+.mean{font-size:20px;line-height:1.4;margin:6px 0}.use{padding:12px 14px;border-left:5px solid var(--hl);background:light-dark(#fff9d6,#2a2a1a);border-radius:6px;margin:12px 0}.warn{color:light-dark(#a3271d,#ff9a90)}
+.sm{font-size:14px;color:var(--mute)}.ph{display:block;margin-top:10px;padding:12px 14px;border:2px dashed var(--line);border-radius:10px}
+.wr{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:44px;padding:10px 14px;margin:8px 0;background:var(--card);border:2px solid var(--line);border-radius:12px}.wr:hover{border-color:var(--blue)}.wr:focus-visible,.fc:focus-visible,.gw:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wd{color:var(--blue);letter-spacing:2px;white-space:nowrap;font-size:14px}#wlist h3{margin:20px 0 4px}[hidden]{display:none!important}
+#wf{width:100%;font:inherit;font-size:17px;color:inherit;background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:10px 14px;min-height:48px}
+.gw{all:unset;cursor:pointer;text-decoration:underline dotted var(--blue) 2px;text-underline-offset:3px}
+#wp{border:2px solid var(--ink);border-radius:16px;background:var(--card);color:var(--ink);padding:0;width:min(560px,calc(100vw - 24px));max-height:88vh;overflow:auto}#wp::backdrop{background:#0b1424a6}#wp .in{padding:clamp(18px,3vw,28px)}
+.fc{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;margin-top:12px;border:2px dashed var(--line);border-radius:14px}.fw{font-family:"Patrick Hand",cursive;font-size:clamp(32px,7vw,46px);line-height:1.1}
+.two .btn{flex:1;justify-content:center}.mt{display:grid;grid-template-columns:2fr 3fr;gap:12px;margin-top:14px}.mt>div{display:grid;gap:10px;align-content:start}.opt.sel{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+@media(max-width:600px){.mt{gap:8px}.mt .opt{font-size:15px;padding:10px}}
 </style>
 </head>
 <body>
@@ -143,26 +155,31 @@ const allQ=()=>L.flatMap(l=>l.qs.map((q,i)=>({q,key:l.id+":"+i,t:l.t})));
 function header(){const p=S.xp%100;return `<div class="top"><div><h1>Calc <span class="mark">Quest</span></h1><div class="lvl">Level ${lvl(S.xp)} · ${rank(S.xp)}</div><div class="bar" aria-label="XP to next level"><i style="width:${p}%"></i></div></div><div class="stats"><span class="pill">⚡ ${S.xp} XP</span><span class="pill">🔥 best streak ${S.best}</span><span class="pill">★ ${Object.values(S.stars).reduce((a,b)=>a+b,0)}/${L.length*3}</span></div></div>`}
 function map(){
  const st=L.map((l,i)=>{const s=S.stars[l.id]||0;return `<button class="st" data-go="${l.id}"><span class="n">Station ${i+1}</span><span class="t">${l.t}</span><span class="stars" aria-label="${s} of 3 stars">${"★".repeat(s)}${"☆".repeat(3-s)}</span></button>`}).join("");
- app.innerHTML=header()+`<p>Covers everything on your <b>1st Summative</b> (Unit 1: limits, continuity, derivatives, product/quotient/chain rules). Read the card, then answer. 3 hearts per run. Get 5/5 for 3 stars.</p><div class="map">${st}<button class="st boss" data-go="boss"><span class="n">Boss</span><span class="t">Summative Sim: 15 mixed questions</span><span>No lesson cards. Exam conditions.</span></button>${S.miss.length?`<button class="st" data-go="review"><span class="n">Review pile</span><span class="t">${S.miss.length} question${S.miss.length>1?"s":""} you missed</span><span>Clear them to master it</span></button>`:""}</div><div class="row"><button class="btn ghost" id="lg">📓 My log</button></div><p class="foot">Progress and your log are saved only in this browser. Daily habit: 1 station + review pile before your Canvas lesson. Sample questions written to match the UTHS Unit 1 topics; they're practice, not the real exam.</p>`;
+ app.innerHTML=header()+`<p>Covers everything on your <b>1st Summative</b> (Unit 1: limits, continuity, derivatives, product/quotient/chain rules). Read the card, then answer. 3 hearts per run. Get 5/5 for 3 stars.</p><div class="map"><button class="st" data-words style="border-color:var(--blue)"><span class="n">Word Bank</span><span class="t">What the words mean and what to do</span><span>${V.filter(v=>v.set===1&&wl(v.id)>0).length} of ${V.filter(v=>v.set===1).length} test words learned</span></button>${st}<button class="st boss" data-go="boss"><span class="n">Boss</span><span class="t">Summative Sim: 15 mixed questions</span><span>Stuck? Tap Explain it to learn it. It counts as a miss.</span></button>${S.miss.length?`<button class="st" data-go="review"><span class="n">Review pile</span><span class="t">${S.miss.length} question${S.miss.length>1?"s":""} you missed</span><span>Clear them to master it</span></button>`:""}</div><div class="row"><button class="btn ghost" id="lg">📓 My log</button></div><p class="foot">Progress and your log are saved only in this browser. Daily habit: 1 station + review pile before your Canvas lesson. Sample questions written to match the UTHS Unit 1 topics; they're practice, not the real exam.</p>`;
 }
 let R=null;
 function startLevel(id){const l=L.find(x=>x.id===id);
  app.innerHTML=header()+`<div class="card lesson pop"><div class="hud"><span>Lesson card</span><span>${l.t}</span></div><h2 style="margin:10px 0">${l.t}</h2><ul>${l.lesson.map(x=>`<li>${x}</li>`).join("")}</ul><div class="trick"><b>Memory trick:</b> ${l.trick}</div><div class="row"><button class="btn" id="go">Start run →</button><button class="btn ghost" data-home>Back to map</button></div></div>`;
+ linkWords(".lesson li,.trick");
  document.getElementById("go").onclick=()=>run(l.qs.map((q,i)=>({q,key:l.id+":"+i})),l.id);
 }
 function run(qs,id){R={t0:Date.now(),xp0:S.xp,qs:id==="boss"?qs:shuf(qs),i:0,hearts:id==="boss"?99:3,right:0,streak:0,id};ask()}
 function ask(){
  const r=R,it=r.qs[r.i],[q,opts,ans,why]=it.q;const order=shuf(opts.map((o,i)=>i));
- app.innerHTML=header()+`<div class="card pop"><div class="hud"><span>Question ${r.i+1} of ${r.qs.length}</span>${r.id!=="boss"?`<span class="hearts" aria-label="${r.hearts} hearts">${"♥".repeat(r.hearts)}${"♡".repeat(3-r.hearts)}</span>`:""}<span>🔥 ${r.streak}</span></div><div class="q">${q}</div><div class="opts">${order.map(i=>`<button class="opt" data-i="${i}">${opts[i]}</button>`).join("")}</div><div id="fb"></div></div>`;
- app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
-  const pick=+b.dataset.i,ok=pick===ans;app.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.i===ans)x.classList.add("ok")});
+ app.innerHTML=header()+`<div class="card pop"><div class="hud"><span>Question ${r.i+1} of ${r.qs.length}</span>${r.id!=="boss"?`<span class="hearts" aria-label="${r.hearts} hearts">${"♥".repeat(r.hearts)}${"♡".repeat(3-r.hearts)}</span>`:""}<span>🔥 ${r.streak}</span></div><div class="q">${q}</div><div class="opts">${order.map(i=>`<button class="opt" data-i="${i}">${opts[i]}</button>`).join("")}</div><div id="fb">${r.id==="boss"?`<div class="row"><button class="btn ghost" id="ex">Explain it (counts as a miss)</button></div>`:""}</div></div>`;
+ if(r.id!=="boss")linkWords(".q");
+ const answer=b=>{
+  const pick=b?+b.dataset.i:-1,ok=pick===ans;app.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.i===ans)x.classList.add("ok")});
   if(ok){r.right++;r.streak++;S.xp+=10+Math.min(r.streak,5)*2;S.best=Math.max(S.best,r.streak);S.miss=S.miss.filter(k=>k!==it.key)}
-  else{b.classList.add("no");r.streak=0;r.hearts--;if(!S.miss.includes(it.key))S.miss.push(it.key)}
+  else{if(b)b.classList.add("no");r.streak=0;r.hearts--;if(!S.miss.includes(it.key))S.miss.push(it.key)}
   save();
-  const last=r.i>=r.qs.length-1||r.hearts<=0;
-  document.getElementById("fb").innerHTML=`<div class="why"><b style="color:var(${ok?"--grn":"--red"})">${ok?"Nice! +"+(10+Math.min(r.streak,5)*2)+" XP":"Not quite. It's in your review pile now."}</b><br>${why}</div><div class="row"><button class="btn" id="nx">${last?"See results":"Next →"}</button></div>`;
-  const nx=document.getElementById("nx");nx.focus();nx.onclick=()=>{if(last)done();else{r.i++;ask()}};
- });
+  const last=r.i>=r.qs.length-1||r.hearts<=0,st=r.id==="boss"&&L.find(l=>l.id===it.key.split(":")[0]);
+  document.getElementById("fb").innerHTML=`<div class="why"><b style="color:var(${ok?"--grn":"--red"})">${ok?"Nice! +"+(10+Math.min(r.streak,5)*2)+" XP":b?"Not quite. It's in your review pile now.":"Here's how it works. It's in your review pile now."}</b><br>${b?"":`<b>Answer:</b> ${opts[ans]}<br>`}${why}${st&&!ok?`<div class="trick"><b>How to do this kind: ${st.t}</b><ul>${st.lesson.map(x=>`<li>${x}</li>`).join("")}</ul><b>Memory trick:</b> ${st.trick}</div>`:""}</div><div class="row"><button class="btn" id="nx">${last?"See results":"Next →"}</button></div>`;
+  linkWords(".why");
+  const nx=document.getElementById("nx"),long=st&&!ok;nx.focus({preventScroll:!!long});if(long)document.getElementById("fb").scrollIntoView({block:"start"});nx.onclick=()=>{if(last)done();else{r.i++;ask()}};
+ };
+ app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b));
+ const ex=document.getElementById("ex");if(ex)ex.onclick=()=>answer(null);
 }
 function done(){const r=R,n=r.qs.length,pct=Math.round(r.right/n*100);
  if(r.id&&r.id!=="boss"&&r.id!=="review"){const s=r.hearts<=0?0:r.right===n?3:r.right>=n-1?2:1;S.stars[r.id]=Math.max(S.stars[r.id]||0,s)}
@@ -173,13 +190,202 @@ function done(){const r=R,n=r.qs.length,pct=Math.round(r.right/n*100);
  const msg=r.id==="boss"?(pct>=80?"You're ready for the real thing. Book that Proctorio session.":pct>=60?"Close. Hit your review pile, then try the boss again.":"Not yet, and that's fine. Do the stations with the fewest stars first."):(r.hearts<=0?"Out of hearts. Re-read the lesson card and run it again.":r.right===n?"Perfect run! 3 stars.":"Good work. Run it again for 3 stars.");
  app.innerHTML=header()+`<div class="card pop"><h2>${r.right} / ${n} correct (${pct}%)</h2><p>${msg}</p><div class="row"><button class="btn" data-home>Back to map</button>${r.id&&r.id!=="boss"&&r.id!=="review"?`<button class="btn ghost" data-go="${r.id}">Retry</button>`:""}</div></div>`;
 }
-app.addEventListener("click",e=>{if(e.target.closest("#lg")){logView();return}const g=e.target.closest("[data-go]"),h=e.target.closest("[data-home]");
+app.addEventListener("click",e=>{
+ const w=e.target.closest("[data-word]"),wm=e.target.closest("[data-wm]"),ws=e.target.closest("[data-ws]");
+ if(w){wordPop(w.dataset.word);return}
+ if(ws){wset=+ws.dataset.ws;words();return}
+ if(wm){({learn,cards,do:doQuiz,match})[wm.dataset.wm]();return}
+ if(e.target.closest("[data-words]")){logW();words();return}
+ if(e.target.closest("#lg")){logView();return}const g=e.target.closest("[data-go]"),h=e.target.closest("[data-home]");
  if(h){map();return}
  if(!g)return;const id=g.dataset.go;
  if(id==="boss")run(shuf(allQ()).slice(0,15),"boss");
  else if(id==="review"){const qs=allQ().filter(x=>S.miss.includes(x.key));if(qs.length)run(qs,"review")}
  else startLevel(id);
 });
+// ---- Word Bank ----
+// [id, set, group, word, link terms, meaning, how it looks on a test, what to do, example, watch out, picture, tags]
+// Two words that share a tag are never offered as wrong answers for each other, because both could be right.
+const V=[
+["lim",1,"Limits","Limit","limits|limit","The y-value a graph gets close to as x gets close to a number.","lim<sub>x→3</sub> (2x + 1)","Plug the number in first. If you get a real number, that's usually the answer.","lim<sub>x→3</sub> (2x + 1) = 2(3) + 1 = 7","A limit is where the graph is heading. The actual point there can be somewhere else, or missing.","lim","L"],
+["side",1,"Limits","One-sided limit","one-sided limits|one-sided limit","The y-value a graph gets close to when you come from only the left or only the right.","lim<sub>x→2<sup>−</sup></sub> f(x)","Read the small sign. Minus means come from the left, plus means come from the right.","lim<sub>x→0<sup>+</sup></sub> 1/x = ∞, but from the left it's −∞","The little minus doesn't mean x is negative. It means x is a bit smaller than the number.","jump","L S"],
+["dne",1,"Limits","Does not exist (DNE)","does not exist|DNE","There is no single y-value the graph is heading toward.","The left side goes to 1 and the right side goes to 5. Find the limit.","Check the left and right sides. If they don't match, write DNE.","Left limit 1, right limit 5, so the limit is DNE","A missing point does not make a limit DNE. Only the two sides matter.","jump","S J L"],
+["zz",1,"Limits","Indeterminate form (0/0)","indeterminate form|0/0","You plugged in and got 0/0, so you can't tell the limit yet.","You plug in the number and get 0/0.","Do algebra: factor and cancel, then plug in again.","(x<sup>2</sup> − 9)/(x − 3) → x + 3 → 6 at x = 3","0/0 is not 0, not 1 and not DNE. It means keep going.","hole","Z L R"],
+["conj",1,"Limits","Conjugate","conjugate","The same two terms with the sign in the middle switched.","lim<sub>x→9</sub> (√x − 3)/(x − 9)","See a square root and 0/0? Multiply the top and bottom by the same terms with the middle sign flipped.","The conjugate of √x − 3 is √x + 3. Multiply them and you get x − 9.","Multiply the top AND the bottom, or you change the problem.","","Z L"],
+["squ",1,"Limits","Squeeze Theorem","squeeze theorem","If a function is trapped between two others that go to the same limit, it goes there too.","−x<sup>2</sup> ≤ f(x) ≤ x<sup>2</sup>. Find lim<sub>x→0</sub> f(x).","Find the limits of the two outside functions. If they match, that's your answer.","−x<sup>2</sup> and x<sup>2</sup> both go to 0, so f(x) goes to 0","It only works if both outside limits are the same number.","squ","L"],
+["infl",1,"Limits","Infinite limit","infinite limits|infinite limit","The y-values shoot up to ∞ or down to −∞ as x gets close to a number.","lim<sub>x→3<sup>+</sup></sub> 1/(x − 3)","Try a number very close to that x. The sign you get tells you ∞ or −∞.","Try x = 3.01: 1/0.01 = 100, so it goes to ∞","This happens near a normal x-value. Don't mix it up with x going to infinity.","va","V L"],
+["atinf",1,"Limits","Limit at infinity","limits at infinity|limit at infinity","The y-value a graph gets close to as x gets huge.","lim<sub>x→∞</sub> (3x<sup>2</sup> + 1)/(5x<sup>2</sup> − x)","Compare the biggest powers. Bottom bigger: 0. Tie: divide the numbers in front. Top bigger: ∞ or −∞.","(3x<sup>2</sup> + 1)/(5x<sup>2</sup> − x) is a tie, so 3/5","Ignore the small terms. They stop mattering when x is huge.","ha","H"],
+["va",1,"Limits","Vertical asymptote","vertical asymptotes|vertical asymptote","An up-and-down line x = a that the graph shoots along but never settles on.","Find the vertical asymptotes of f(x).","Factor and cancel first. Then set what's left on the bottom equal to 0.","(x + 1)/(x − 3) has one at x = 3","If the factor cancels, it's a hole, not an asymptote.","va","V R"],
+["ha",1,"Limits","Horizontal asymptote","horizontal asymptotes|horizontal asymptote","A flat line y = L that the graph levels off toward on the far left or right.","Find the horizontal asymptotes of f(x).","Take the limit as x → ∞ and as x → −∞. Write each answer as y = a number.","(4x − 1)/(2x + 7) has y = 4/2, so y = 2","A graph is allowed to cross this one.","ha","H"],
+
+["cont",1,"Continuity","Continuous","continuity|continuous","The graph has no break there, because the limit equals the actual value.","Is f continuous at x = 2?","Check three things: f(a) exists, the limit exists, and they're equal.","f(x) = x<sup>2</sup> at x = 2: value 4, limit 4, so yes","Saying \"I can draw it without lifting my pencil\" won't earn full credit. Show the three checks.","cont","K"],
+["disc",1,"Continuity","Discontinuity","discontinuities|discontinuity|discontinuous","An x-value where the graph has a break of any kind.","Find and classify each discontinuity.","Name the type. Factor cancels: hole. Sides don't match: jump. Shoots off: vertical asymptote.","1/(x − 3) breaks at x = 3, and it's a vertical asymptote","Look where the bottom is 0 and where a piecewise function switches.","hole","K J R V S"],
+["hole",1,"Continuity","Removable discontinuity (hole)","removable discontinuity|removable|hole","One missing or misplaced point. The limit still exists there.","Find the coordinates of the hole.","Cancel the matching factor, then plug that x into what's left to get the y-value.","(x<sup>2</sup> − 1)/(x − 1) → x + 1, so the hole is at (1, 2)","It's called removable because filling in one point fixes it.","hole","R Z K"],
+["jump",1,"Continuity","Jump discontinuity","jump discontinuity|jump","The left and right sides end at two different y-values.","The left limit is 2 and the right limit is 7. What kind of break is it?","Write both one-sided limits, then say the two-sided limit doesn't exist.","Left limit 2, right limit 7: jump, limit DNE","A filled-in dot on one side doesn't fix it.","jump","S J K"],
+["piece",1,"Continuity","Piecewise function","piecewise functions|piecewise function|piecewise","One function that uses different rules for different x-values.","f(x) = kx for x < 2 and x<sup>2</sup> for x ≥ 2. Find k so f is continuous.","Plug the x where it switches into both pieces and set them equal.","2k = 4, so k = 2","Check which piece owns the switch point. Look for ≤ or ≥.","jump","S J K"],
+["ivt",1,"Continuity","Intermediate Value Theorem (IVT)","intermediate value theorem|IVT","A continuous graph can't skip any y-value between its two ends.","Show that f(x) = 0 somewhere on [1, 4].","Say f is continuous on [a, b]. Then show your target is between f(a) and f(b).","f(1) = −2 and f(4) = 3, so f hits 0 somewhere in between","You must say \"f is continuous\" to get full credit. It tells you a spot exists, not where.","ivt","I"],
+
+["aroc",1,"Derivatives","Average rate of change","average rate of change","The slope between two points on a graph.","Find the average rate of change on [1, 3].","Use (f(b) − f(a)) / (b − a). No derivative needed.","x<sup>2</sup> on [1, 3]: (9 − 1)/(3 − 1) = 4","The word average and an interval like [1, 3] are your clues.","sec","A"],
+["sec",1,"Derivatives","Secant line","secant line|secant","A line that goes through two points on a curve.","Find the slope of the line through (1, f(1)) and (3, f(3)).","Find the slope with rise over run, using the two points.","Through (1, 1) and (3, 9): slope 8/2 = 4","Secant uses two points. Tangent uses one.","sec","A"],
+["iroc",1,"Derivatives","Instantaneous rate of change","instantaneous rate of change|instantaneous rate","How fast y is changing at one exact x-value.","How fast is f changing at x = 2?","Take the derivative, then plug in the x-value.","f(x) = x<sup>2</sup>: f′(x) = 2x, so at x = 2 it's 4","\"At x = 2\" means a derivative. \"From 2 to 5\" means an average.","tan","D T p1 p2 p3 p4"],
+["der",1,"Derivatives","Derivative","derivatives|derivative","A formula that gives the slope of a graph at any x.","Find f′(x).","Look at the shape of the function and pick a rule: power, product, quotient or chain.","The derivative of x<sup>2</sup> is 2x. At x = 3 the slope is 6.","The derivative is the slope, not the height. For the height, use f(x).","tan","D T p1 p2 p3 p4"],
+["dydx",1,"Derivatives","dy/dx, y′ and f′(x)","dy/dx","Three ways to write the same thing: the derivative.","If y = x<sup>3</sup>, find dy/dx.","Treat it as \"find the derivative.\" If it also gives you an x, plug it in at the end.","y = x<sup>3</sup>, so dy/dx = 3x<sup>2</sup>","dy/dx isn't a fraction you simplify here. d/dx means \"take the derivative of what comes next.\"","","D T p1 p2 p3 p4"],
+["ldef",1,"Derivatives","Limit definition of the derivative","limit definition of the derivative|limit definition","The derivative written as a limit of slopes, as the gap h shrinks to 0.","Use the definition of the derivative to find f′(x).","Write [f(x + h) − f(x)] / h. Expand, cancel the h, then let h = 0.","x<sup>2</sup>: (2xh + h<sup>2</sup>)/h = 2x + h → 2x","If it says to use the definition, a shortcut rule won't get credit. Use the shortcut to check.","sec","D p1 p2 p3 p4"],
+["dble",1,"Derivatives","Differentiable","differentiable","The graph is smooth there, with one clear slope.","f is differentiable at x = 4. What else must be true?","Use it as a free fact: if f is differentiable, it's also continuous.","x<sup>2</sup> is differentiable everywhere","It doesn't work backward. |x| is continuous at 0 but not differentiable there.","tan","N C K"],
+["nd",1,"Derivatives","Not differentiable","not differentiable","There's no single slope at that point, so the derivative doesn't exist there.","Where is f not differentiable?","Look for four things: corner, cusp, vertical tangent, or any break.","|x| is not differentiable at x = 0","The graph can still be continuous there.","corner","N C"],
+["corner",1,"Derivatives","Corner or cusp","corners|corner|cusps|cusp","A sharp point where the slope suddenly changes.","Why does f(x) = |x| have no derivative at x = 0?","Compare the slope just left and just right. If they don't match, there's no derivative.","|x|: slope −1 on the left, 1 on the right","A cusp is an extra sharp corner where both sides get steeper and steeper.","corner","N C S"],
+["vt",1,"Derivatives","Vertical tangent","vertical tangents|vertical tangent","A spot where the graph goes straight up or down for an instant, so the slope is undefined.","Where does the graph have a vertical tangent?","Find where the bottom of f′(x) is 0 but f(x) still exists.","The cube root of x has one at x = 0","The graph is still there. At a vertical asymptote, it isn't.","vt","N C T"],
+["tan",1,"Derivatives","Tangent line","tangent lines|tangent line|tangent","A line that touches a curve at a point and has the same slope as the curve there.","Write the equation of the tangent line at x = 3.","Get the point from f and the slope from f′. Then use y − y₁ = m(x − x₁).","x<sup>2</sup> at x = 3: point (3, 9), slope 6, so y − 9 = 6(x − 3)","Plug x into f for the point and into f′ for the slope. Mixing those up is the usual mistake.","tan","D T"],
+["ht",1,"Derivatives","Horizontal tangent","horizontal tangents|horizontal tangent","A spot where the graph is flat for an instant, so the slope is 0.","Where does the graph have a horizontal tangent?","Set f′(x) = 0 and solve for x.","x<sup>2</sup> − 6x: 2x − 6 = 0, so x = 3","Set f′(x) equal to 0, not f(x).","ht","T"],
+["norm",1,"Derivatives","Normal line","normal line","The line that crosses the tangent line at a right angle, at the same point.","Write the equation of the normal line at x = 3.","Find the tangent slope, flip it, and change its sign. Use the same point.","Tangent slope 6 means normal slope −1/6","Normal doesn't mean regular here. It means perpendicular.","norm","T"],
+
+["pow",1,"Rules","Power rule","power rule","The shortcut for x to a number: bring the power down, then subtract 1 from it.","Differentiate 3x<sup>4</sup> − 2x + 6.","Do one term at a time: multiply by the power, then lower the power by 1.","3x<sup>4</sup> → 12x<sup>3</sup>","Rewrite first: √x is x<sup>1/2</sup> and 1/x<sup>2</sup> is x<sup>−2</sup>. A plain number becomes 0.","","p1"],
+["prod",1,"Rules","Product rule","product rule","The rule for two functions multiplied together.","Differentiate x<sup>2</sup> sin x.","Use f′g + fg′. Take turns: derivative of the first, then derivative of the second.","2x sin x + x<sup>2</sup> cos x","Don't just multiply the two derivatives. That's wrong.","","p2"],
+["quo",1,"Rules","Quotient rule","quotient rule","The rule for one function divided by another.","Differentiate x/(x + 4).","Use (f′g − fg′)/g<sup>2</sup>. Start with the derivative of the top.","[1(x + 4) − x(1)]/(x + 4)<sup>2</sup> = 4/(x + 4)<sup>2</sup>","The order matters because of the minus sign. Leave the bottom squared.","","p3"],
+["comp",1,"Rules","Composite function","composite functions|composite function|composite","A function inside another function.","Name the inside function of sin(x<sup>2</sup>).","Name the outside and the inside before you do anything else.","sin(x<sup>2</sup>): outside is sin( ), inside is x<sup>2</sup>","sin(x<sup>2</sup>) is one function inside another. x<sup>2</sup> sin x is two functions multiplied.","","p4 Q"],
+["chain",1,"Rules","Chain rule","chain rule","The rule for the slope of a function inside another function.","Differentiate (x<sup>2</sup> + 7)<sup>5</sup>.","Take the derivative of the outside, keep the inside the same, then multiply by the derivative of the inside.","5(x<sup>2</sup> + 7)<sup>4</sup> · 2x = 10x(x<sup>2</sup> + 7)<sup>4</sup>","The most common mistake is forgetting to multiply by the inside's derivative.","","p4 Q"],
+
+["impl",2,"More derivatives","Implicit differentiation","implicit differentiation","Finding dy/dx when x and y are mixed together in one equation.","Find dy/dx if x<sup>2</sup> + y<sup>2</sup> = 25.","Differentiate both sides. Every time you differentiate a y, multiply by dy/dx. Then solve for dy/dx.","2x + 2y(dy/dx) = 0, so dy/dx = −x/y","Terms like xy need the product rule.","","I"],
+["sd",2,"More derivatives","Second derivative","second derivative","The derivative of the derivative. It tells you how the slope is changing.","Find f″(x).","Take the derivative, then take the derivative of your answer.","x<sup>3</sup> → 3x<sup>2</sup> → 6x","f″ is about bending, not about going up or down.","conc","B"],
+["crit",2,"Using derivatives","Critical point","critical points|critical point|critical number","An x-value in the domain where f′ is 0 or doesn't exist.","Find the critical points of f.","Find where f′(x) = 0 and where f′(x) is undefined.","x<sup>2</sup> − 6x: f′ = 2x − 6, so x = 3","Not every one is a max or a min.","max","X"],
+["inc",2,"Using derivatives","Increasing and decreasing","increasing|decreasing","Whether the graph goes up or down as you move right.","On what interval is f increasing?","Make a sign chart for f′. Positive means going up, negative means going down.","f′ = 2x − 6 is positive when x > 3, so f goes up there","Use the sign of f′, not the sign of f.","max","X"],
+["rel",2,"Using derivatives","Relative (local) max or min","relative maximum|relative minimum|local maximum|local minimum","A peak or valley compared with the points right around it.","Find the x-values of all relative maximums.","Check how f′ changes sign at each critical point. Plus to minus is a max, minus to plus is a min.","x<sup>2</sup> − 6x: f′ goes − to + at x = 3, so it's a min","f′ = 0 isn't enough. The sign has to change.","max","X"],
+["abs",2,"Using derivatives","Absolute max or min","absolute maximum|absolute minimum|absolute max|absolute min","The highest or lowest y-value on the whole interval.","Find the absolute maximum on [0, 5].","Plug the critical points and both endpoints into f. Compare the y-values.","x<sup>2</sup> − 6x on [0, 5]: 0, −9, −5, so the max is 0 and the min is −9","Don't forget the endpoints.","abs","X"],
+["conc",2,"Using derivatives","Concavity","concave up|concave down|concavity","Which way a graph bends: up like a cup or down like a frown.","Where is f concave up?","Check the sign of f″. Positive bends up, negative bends down.","x<sup>3</sup>: f″ = 6x, so it bends up when x > 0","A graph can go down and still bend up.","conc","B"],
+["ip",2,"Using derivatives","Inflection point","inflection points|inflection point|point of inflection","A point where the graph switches which way it bends.","Find the inflection points of f.","Find where f″ changes sign.","x<sup>3</sup> has one at x = 0","f″ = 0 isn't enough. x<sup>4</sup> has f″(0) = 0 but no inflection point.","ip","B"],
+["mvt",2,"Using derivatives","Mean Value Theorem (MVT)","mean value theorem|MVT","Somewhere on a smooth graph, the exact slope equals the average slope.","Find c so that f′(c) equals the average rate of change on [0, 4].","Check continuous and differentiable. Then solve f′(c) = (f(b) − f(a)) / (b − a).","x<sup>2</sup> on [0, 4]: 2c = 4, so c = 2","IVT is about y-values. MVT is about slopes.","mvt","M1"],
+["opt",2,"Using derivatives","Optimization","optimization","Finding the biggest or smallest possible value of something real.","What dimensions give the largest area?","Write an equation for what you want, get it down to one variable, then set its derivative to 0.","20 ft of fence, 4 sides: A = x(10 − x), so x = 5 and the area is 25","Check that your answer really is the max or min they asked for.","ht","X"],
+["rr",2,"Using derivatives","Related rates","related rates","Two or more things changing over time, tied together by one equation.","A circle's radius grows 2 cm/s. How fast is the area growing when r = 3?","Write the equation, differentiate with respect to time, and plug in the numbers last.","A = πr<sup>2</sup>: dA/dt = 2π(3)(2) = 12π cm<sup>2</sup>/s","Plugging in too early turns a changing thing into a fixed number.","","I"],
+["linz",2,"Using derivatives","Linear approximation","linear approximation|linearization","Using a tangent line to estimate a value nearby.","Use a tangent line to estimate √4.1.","Use L(x) = f(a) + f′(a)(x − a), where a is an easy number close by.","√4.1 ≈ 2 + (1/4)(0.1) = 2.025","Only trust it close to a.","tan","T"],
+["vel",2,"Motion","Velocity","velocity","How fast position is changing, including the direction.","s(t) is position. When is the particle at rest?","Take the derivative of position. At rest means v(t) = 0.","s = t<sup>2</sup> − 4t: v = 2t − 4, at rest when t = 2","Negative means moving left or down. Speed is velocity without the sign.","","O"],
+["acc",2,"Motion","Acceleration","acceleration","How fast velocity is changing.","Is the particle speeding up at t = 3?","Take the derivative of velocity. If v and a have the same sign, it's speeding up.","v = 2t − 4: a = 2. At t = 3, v = 2, so it's speeding up","Positive a doesn't always mean speeding up. Compare it with the sign of v.","","O"],
+["anti",2,"Integrals","Antiderivative","antiderivatives|antiderivative","A function whose derivative is the one you started with.","Find the general antiderivative of 2x.","Work backward: raise the power by 1, divide by the new power, and add + C.","2x → x<sup>2</sup> + C","Don't forget + C.","","G"],
+["int",2,"Integrals","Integral","integrals|integral","The total that builds up: the area between a graph and the x-axis.","∫<sub>0</sub><sup>3</sup> 2x dx","Find the antiderivative F. Then do F(top number) − F(bottom number).","x<sup>2</sup> from 0 to 3: 9 − 0 = 9","Area under the x-axis counts as negative.","int","G"],
+["de",2,"Integrals","Differential equation","differential equations|differential equation","An equation that has a derivative in it.","Solve dy/dx = 2xy.","Move the y's to one side and the x's to the other. Then integrate both sides.","dy/dx = 2x gives y = x<sup>2</sup> + C","Add + C right when you integrate, not at the end.","","G"],
+["sf",2,"Integrals","Slope field","slope fields|slope field","A grid of tiny lines that show the slope at each point.","Which slope field matches dy/dx = x?","Pick a point, plug its x and y into dy/dx, and check the tiny line's slope there.","dy/dx = x: flat at x = 0, steeper as x grows","Look for where the lines are flat. That rules out choices fast.","sf","F"]
+].map(a=>({id:a[0],set:a[1],g:a[2],w:a[3],al:a[4],m:a[5],s:a[6],d:a[7],x:a[8],no:a[9],p:a[10],tag:a[11].split(" ")}));
+// Small graphs, drawn as SVG paths. Axes at x=20 and y=100.
+const PAR="M20 100Q100 100 180 15",dot=(x,y,o)=>`<circle cx="${x}" cy="${y}" r="4.5" class="${o?"o":"d"}"/>`,ln=(a,b,c,d,k)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="${k||"h"}"/>`,cv=d=>`<path d="${d}" class="c"/>`;
+const HILL="M20 90C35 30 50 25 65 25C95 25 105 85 135 85C155 85 170 50 185 15";
+const PIC={
+lim:()=>cv("M20 92Q75 88 110 50T190 18")+ln(110,100,110,50)+ln(20,50,110,50)+dot(110,50,1),
+jump:()=>cv("M20 85Q60 82 100 70")+cv("M100 35Q150 32 190 20")+dot(100,70,1)+dot(100,35),
+hole:()=>cv("M20 95L185 20")+dot(105,56.4,1),
+squ:()=>`<path d="M30 15Q105 105 180 15" class="a"/><path d="M30 105Q105 15 180 105" class="a"/>`+cv("M30 45Q65 85 105 60T180 75")+dot(105,60,1),
+va:()=>ln(105,5,105,112)+cv("M20 90Q94 86 99 6")+cv("M111 6Q116 86 190 90"),
+ha:()=>ln(20,35,195,35)+cv("M20 100C45 42 90 38 192 37"),
+cont:()=>cv("M20 80C60 20 90 30 110 55S160 90 190 30"),
+ivt:()=>ln(20,55,190,55)+cv("M30 90C70 95 80 60 105 55S150 25 180 20")+dot(30,90)+dot(180,20)+dot(105,55),
+sec:()=>cv(PAR)+ln(50,100.7,175,25.9,"s")+dot(60,94.7)+dot(160,34.9),
+tan:()=>cv(PAR)+ln(80,96.3,175,26.9,"s")+dot(130,59.8),
+norm:()=>cv(PAR)+ln(80,96.3,175,26.9)+ln(100,18.7,157,96.8,"s")+dot(130,59.8),
+corner:()=>cv("M25 25L100 90L175 25")+dot(100,90),
+vt:()=>ln(100,5,100,112)+cv("M20 95C80 90 100 85 100 60C100 35 120 30 180 25")+dot(100,60),
+ht:()=>cv("M30 95Q100 -20 170 95")+ln(55,37.5,145,37.5,"s")+dot(100,37.5),
+max:()=>cv(HILL)+dot(65,25)+dot(135,85),
+abs:()=>cv(HILL)+dot(20,90)+dot(185,15),
+conc:()=>cv("M25 25Q58 130 92 25")+cv("M112 95Q146 -10 180 95"),
+ip:()=>cv("M20 95C70 95 90 80 100 55C110 30 130 15 180 15")+dot(100,55),
+mvt:()=>cv(PAR)+ln(20,100,180,15)+ln(45,107.9,170,41.5,"s")+dot(20,100)+dot(180,15)+dot(100,78.7),
+int:()=>`<path d="M50 100V60Q100 10 160 45V100Z" class="f"/>`+cv("M50 60Q100 10 160 45"),
+sf:()=>{let o="";for(let x=-3;x<=3;x++)for(let y=-1;y<=2;y++){const a=Math.atan(x),X=108+x*24,Y=70-y*24;o+=ln(X-8*Math.cos(a),Y+8*Math.sin(a),X+8*Math.cos(a),Y-8*Math.sin(a),"s")}return o}
+};
+const pic=p=>PIC[p]?`<svg class="pic" viewBox="0 0 200 120" aria-hidden="true"><path d="M20 5V100H196" class="ax"/>${PIC[p]()}</svg>`:"";
+const VB=Object.fromEntries(V.map(v=>[v.id,v]));
+const wl=id=>(S.words&&S.words[id])||0;                 // 0 new, 1 learned, 2 strong, 3 locked in
+const setW=(id,n)=>{if(!S.words||typeof S.words!=="object")S.words={};S.words[id]=Math.max(0,Math.min(3,n));save()};
+let wset=1,Q=null;const inSet=()=>V.filter(v=>v.set===wset);
+const wdots=n=>`<span class="wd" role="img" aria-label="${["New","Learned","Strong","Locked in"][n]}">${"●".repeat(n)}${"○".repeat(3-n)}</span>`;
+const full=v=>`<h2 style="margin:8px 0">${v.w}</h2><p class="mean">${v.m}</p>${pic(v.p)}<div class="use"><b>When you see it, do this</b><br>${v.d}</div><p><b>On a test:</b> ${v.s}</p><p><b>Example:</b> ${v.x}</p><p class="warn"><b>Watch out:</b> ${v.no}</p>`;
+
+function words(){
+ Q=null;const a=inSet(),k=a.filter(v=>wl(v.id)>0).length,top=a.filter(v=>wl(v.id)===3).length,left=a.length-k;
+ const groups=[...new Set(a.map(v=>v.g))];
+ app.innerHTML=header()+`<h2>Word Bank</h2><p>What each word means, and what to do when you see it.</p>
+ <div class="row" style="margin-top:10px" role="group" aria-label="Which words"><button class="btn ${wset===1?"":"ghost"}" data-ws="1" aria-pressed="${wset===1}">1st Summative</button><button class="btn ${wset===2?"":"ghost"}" data-ws="2" aria-pressed="${wset===2}">Later in the course</button></div>
+ <div class="lvl">${k} of ${a.length} learned · ${top} locked in</div><div class="bar" style="margin-bottom:18px"><i style="width:${100*k/a.length}%"></i></div>
+ <div class="map">
+ <button class="st boss" data-wm="learn"><span class="n">${left?`About ${Math.max(2,Math.ceil(left*.6))} minutes`:"All learned"}</span><span class="t">${k===0?"Learn them all":left?`Keep going: ${left} left`:"Run through them again"}</span><span>5 words at a time, then a quick check. Misses come back.</span></button>
+ <button class="st" data-wm="cards"><span class="n">Flashcards</span><span class="t">Flip and be honest</span><span>Your weakest words come first.</span></button>
+ <button class="st" data-wm="do"><span class="n">What do I do?</span><span class="t">See a test phrase, pick the first move</span><span>The closest one to the real test.</span></button>
+ <button class="st" data-wm="match"><span class="n">Match</span><span class="t">5 words, 5 meanings</span><span>Beat your best time.</span></button></div>
+ <h3 style="margin:30px 0 8px">All the words</h3><input id="wf" type="search" placeholder="Search, like asymptote" aria-label="Search words">
+ <div id="wlist">${groups.map(g=>`<section><h3>${g}</h3>${a.filter(v=>v.g===g).map(v=>`<button class="wr" data-word="${v.id}" data-k="${esc(v.w+" "+v.al+" "+v.m).toLowerCase().replace(/"/g,"")}"><span><b>${v.w}</b><br><span class="sm">${v.m}</span></span>${wdots(wl(v.id))}</button>`).join("")}</section>`).join("")}</div><p id="wnone" hidden>No match here. Try the other set of words.</p>
+ <div class="row"><button class="btn ghost" data-home>Back to map</button></div>`;
+ const f=document.getElementById("wf");f.oninput=()=>{const t=f.value.trim().toLowerCase();let n=0;app.querySelectorAll("#wlist section").forEach(s=>{let c=0;s.querySelectorAll(".wr").forEach(b=>{b.hidden=!b.dataset.k.includes(t);if(!b.hidden)c++});s.hidden=!c;n+=c});document.getElementById("wnone").hidden=!!n};
+ scrollTo(0,0);
+}
+// Pop-up card for any word, from the list or from inside a lesson.
+function wordPop(id){
+ let d=document.getElementById("wp");if(!d){d=document.createElement("dialog");d.id="wp";document.body.appendChild(d);d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-x]"))d.close()})}
+ d.innerHTML=`<div class="in">${full(VB[id])}<div class="row" style="margin-bottom:0"><button class="btn" data-x>Got it</button></div></div>`;if(!d.open)d.showModal();d.scrollTop=0;
+}
+// Underline known words in lessons and explanations so you can tap them.
+const TERMS={};V.forEach(v=>v.al.split("|").forEach(t=>TERMS[t.toLowerCase()]=v.id));
+const TRX=new RegExp("(^|[^\\w/])("+Object.keys(TERMS).sort((a,b)=>b.length-a.length).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?![\\w/])","i");
+function linkWords(sel){
+ const used=new Set();app.querySelectorAll(sel).forEach(el=>{
+  const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),ns=[];while(tw.nextNode())if(!tw.currentNode.parentNode.closest("button"))ns.push(tw.currentNode);
+  ns.forEach(n=>{let r=n,m,from=0;while((m=TRX.exec(r.data.slice(from)))){const id=TERMS[m[2].toLowerCase()],at=from+m.index+m[1].length;if(used.has(id)){from=at+m[2].length;continue}
+   used.add(id);const t=r.splitText(at);r=t.splitText(m[2].length);from=0;const b=document.createElement("button");b.className="gw";b.dataset.word=id;b.textContent=t.data;t.replaceWith(b)}})});
+}
+
+const other=(v,pool)=>shuf(pool.filter(u=>u!==v&&!u.tag.some(t=>v.tag.includes(t)))).slice(0,3);
+const hudW=(l,r)=>`<div class="hud"><span>${l}</span><span>${r}</span></div>`;
+const quit=`<button class="btn ghost" data-words>Stop here</button>`;
+// The guided run: read 5, check 5, and add in a few test phrases from earlier words.
+function learn(){
+ const a=inSet(),nw=a.filter(v=>!wl(v.id));Q={mode:"learn",all:nw.length?nw:a.slice(),at:0,seen:[],t0:Date.now(),xp0:S.xp,right:0,n:0};batch();
+}
+function batch(){const q=Q;q.b=q.all.slice(q.at,q.at+5);q.at+=q.b.length;q.ti=0;if(!q.b.length){finalQ();return}teach()}
+function teach(){
+ const q=Q,v=q.b[q.ti];
+ app.innerHTML=header()+`<div class="card pop">${hudW(`New word ${q.ti+1} of ${q.b.length}`,`${q.at-q.b.length+q.ti} of ${q.all.length} done`)}${full(v)}<div class="row"><button class="btn" id="nx">${q.ti<q.b.length-1?"Next word →":"Check me →"}</button>${quit}</div></div>`;
+ const b=document.getElementById("nx");b.onclick=()=>{q.ti++;if(q.ti<q.b.length)teach();else{const old=shuf(q.seen).slice(0,2).map(v=>({v,k:"do"}));q.qs=shuf([...q.b.map(v=>({v,k:Math.random()<.5?"mean":"word"})),...old]);q.seen.push(...q.b);q.next=batch;askW()}};
+ b.focus({preventScroll:true});scrollTo(0,0);
+}
+function finalQ(){const q=Q;if(q.fin||q.seen.length<4){endW();return}q.fin=1;q.qs=shuf(q.seen).slice(0,12).map(v=>({v,k:"do"}));q.title="Last round: what do I do?";q.next=endW;askW()}
+function doQuiz(){const a=inSet();Q={mode:"do",t0:Date.now(),xp0:S.xp,right:0,n:0,next:endW,title:"What do I do?"};const p=shuf(a).sort((x,y)=>wl(x.id)-wl(y.id)).slice(0,12);Q.seen=p;Q.qs=shuf(p).map(v=>({v,k:"do"}));askW()}
+function askW(){
+ const q=Q,it=q.qs[0];if(!it){q.next();return}
+ const v=it.v,opts=shuf([v,...other(v,V.filter(u=>u.set===v.set))]);
+ const T={mean:[`What does <b>${v.w}</b> mean?`,u=>u.m],word:[`Which word is this?<span class="ph">${v.m}</span>`,u=>u.w],do:[`You see this on a test. What's your first move?<span class="ph">${v.s}</span>`,u=>u.d]}[it.k];
+ app.innerHTML=header()+`<div class="card pop">${hudW(q.title||"Quick check",`${q.qs.length} left`)}<div class="q">${T[0]}</div><div class="opts">${opts.map(u=>`<button class="opt" data-w="${u.id}">${T[1](u)}</button>`).join("")}</div><div id="fb"><div class="row">${quit}</div></div></div>`;
+ scrollTo(0,0);
+ app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+  const ok=b.dataset.w===v.id;app.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.dataset.w===v.id)x.classList.add("ok")});q.qs.shift();
+  if(!it.again){q.n++;if(ok){q.right++;S.xp+=5}}
+  if(ok)setW(v.id,it.again?Math.max(1,wl(v.id)):wl(v.id)+1);
+  else{b.classList.add("no");setW(v.id,0);q.qs.splice(Math.min(3,q.qs.length),0,{v,k:it.k,again:1})}
+  document.getElementById("fb").innerHTML=`<div class="why"><b style="color:var(${ok?"--grn":"--red"})">${ok?(it.again?"Got it this time!":"Nice! +5 XP"):"Not quite. This one will come back."}</b><br><b>${v.w}:</b> ${v.m}<br><b>Do this:</b> ${v.d}<br><b>Example:</b> ${v.x}</div><div class="row"><button class="btn" id="nx">Next →</button>${quit}</div>`;
+  const nx=document.getElementById("nx");nx.onclick=askW;nx.focus();
+ });
+}
+function logW(){const q=Q;if(!q||!q.n)return;S.log.push({t:Date.now(),id:"words",name:q.mode==="learn"?"Words: learn":"Words: what do I do?",right:q.right,n:q.n,pct:Math.round(q.right/q.n*100),xp:S.xp-q.xp0,min:Math.max(1,Math.round((Date.now()-q.t0)/60000))});q.n=0;if(S.log.length>500)S.log=S.log.slice(-500);save()}
+function endW(){
+ const q=Q,a=inSet(),k=a.filter(v=>wl(v.id)>0).length,n=q.n,weak=q.seen.filter(v=>wl(v.id)<2).slice(0,6);logW();
+ app.innerHTML=header()+`<div class="card pop"><h2>${q.right} of ${n} right on the first try</h2><p>${k} of ${a.length} words learned. ${k===a.length?"That's all of them. Do the \"What do I do?\" quiz tomorrow so they stick.":"Come back for the rest any time."}</p>${weak.length?`<p><b>Look at these once more:</b></p>${weak.map(v=>`<button class="wr" data-word="${v.id}"><b>${v.w}</b>${wdots(wl(v.id))}</button>`).join("")}`:""}<div class="row"><button class="btn" data-words>Back to words</button>${wset===1?`<button class="btn ghost" data-go="boss">Try the Boss</button>`:""}</div></div>`;scrollTo(0,0);
+}
+function cards(){const a=shuf(inSet()).sort((x,y)=>wl(x.id)-wl(y.id));Q={mode:"cards",qs:a,len:a.length,done:0};card()}
+function card(){
+ const q=Q,v=q.qs[0];if(!v){app.innerHTML=header()+`<div class="card pop"><h2>Deck done!</h2><p>You got through all ${q.len} cards.</p><div class="row"><button class="btn" data-words>Back to words</button></div></div>`;return}
+ const hud=hudW("Flashcards",`${q.done} of ${q.len} done`);
+ app.innerHTML=header()+`<div class="card pop">${hud}<button class="fc" id="flip"><span class="fw">${v.w}</span><span class="sm">Say what it means and what you'd do. Then tap to flip.</span></button><div class="row">${quit}</div></div>`;
+ const f=document.getElementById("flip");f.focus({preventScroll:true});scrollTo(0,0);
+ f.onclick=()=>{app.querySelector(".card").innerHTML=hud+full(v)+`<div class="row two"><button class="btn ghost" id="ag">Again</button><button class="btn" id="ok">I knew it</button></div>${quit}`;scrollTo(0,0);
+  document.getElementById("ag").onclick=()=>{setW(v.id,Math.min(1,wl(v.id)));q.qs.shift();q.qs.splice(Math.min(4,q.qs.length),0,v);card()};
+  const ok=document.getElementById("ok");ok.onclick=()=>{setW(v.id,wl(v.id)+1);q.qs.shift();q.done++;card()};ok.focus({preventScroll:true})};
+}
+function match(){
+ const five=[];for(const v of shuf(inSet()))if(five.length<5&&!five.some(u=>u.tag.some(t=>v.tag.includes(t))))five.push(v);
+ Q={mode:"match",t0:Date.now(),left:five.length,miss:0};let sel=null;
+ app.innerHTML=header()+`<div class="card pop" style="max-width:860px">${hudW("Match",S.matchBest?`Best: ${S.matchBest}s`:"Tap a word, then its meaning")}<div class="mt"><div>${shuf(five).map(v=>`<button class="opt" data-a="${v.id}" aria-pressed="false"><b>${v.w}</b></button>`).join("")}</div><div>${shuf(five).map(v=>`<button class="opt" data-b="${v.id}">${v.m}</button>`).join("")}</div></div><div id="fb" aria-live="polite"></div><div class="row">${quit}</div></div>`;scrollTo(0,0);
+ app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{sel=b;app.querySelectorAll("[data-a]").forEach(x=>{x.classList.toggle("sel",x===b);x.setAttribute("aria-pressed",x===b)})});
+ app.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{const fb=document.getElementById("fb");if(!sel){fb.innerHTML="<p>Tap a word on the left first.</p>";return}
+  if(sel.dataset.a===b.dataset.b){[sel,b].forEach(x=>{x.disabled=true;x.classList.remove("sel","no");x.classList.add("ok")});sel=null;fb.innerHTML="";
+   if(!--Q.left){const s=Math.max(1,Math.round((Date.now()-Q.t0)/1000)),best=!S.matchBest||s<S.matchBest;if(best)S.matchBest=s;S.xp+=10;save();fb.innerHTML=`<div class="why"><b>${s} second${s===1?"":"s"}, ${Q.miss} miss${Q.miss===1?"":"es"}. +10 XP</b>${best?"<br>New best time!":""}</div><div class="row"><button class="btn" data-wm="match">5 more words →</button></div>`}}
+  else{Q.miss++;b.classList.add("no");setTimeout(()=>b.classList.remove("no"),600);fb.innerHTML=`<p>Not that one. Try again.</p>`}});
+}
 map();
 }
 </script>
