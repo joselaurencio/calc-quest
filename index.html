@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calc Quest</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calc Quest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
 <meta name="claude:search" content="A gamified study game for AP Calculus AB limits and derivatives. Players read a short lesson card with a memory trick for each topic, answer multiple-choice questions to earn XP, keep a streak and collect stars, then take a mixed boss exam. It looks like a page of graph-paper notes with blue ink and yellow highlighter, like a flashcard or quiz app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -72,6 +77,8 @@ sup{font-size:.7em}
 .two .btn{flex:1;justify-content:center}.mt{display:grid;grid-template-columns:2fr 3fr;gap:12px;margin-top:14px}.mt>div{display:grid;gap:10px;align-content:start}.opt.sel{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
 @media(max-width:600px){.mt{gap:8px}.mt .opt{font-size:15px;padding:10px}}
 .cr ul{margin:10px 0;padding-left:22px}.cr li{margin:7px 0;font-size:18px}.cr .pic{max-width:230px}.cra{margin-top:10px;padding-top:10px;border-top:2px dashed var(--line);font-size:20px}.cr .btn{box-sizing:border-box}
+.pl .wr .bar{margin-top:6px;width:min(340px,60vw)}.pl .wr.now{border-color:var(--blue);border-width:3px}.tag{font-size:12px;background:var(--hl);color:#14213d;border-radius:6px;padding:1px 7px;font-weight:700}.fd .q{font-size:22px}.fd .hud{flex-wrap:nowrap;align-items:flex-start}.fd .hud span:last-child{white-space:nowrap}.fd{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px);opacity:0}}.opt.ok{animation:yes .35s}@keyframes yes{40%{transform:scale(1.04)}}.bit{position:fixed;top:-12px;width:9px;height:14px;z-index:20;pointer-events:none;animation:fall 1.3s ease-in forwards}@keyframes fall{to{transform:translateY(105vh) rotate(600deg)}}.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:21;background:var(--hl);color:#14213d;font-weight:700;padding:10px 16px;border-radius:12px;white-space:nowrap;animation:up .3s}.snd{background:none;border:0;cursor:pointer;font-size:18px;padding:0 0 0 6px}@media (prefers-reduced-motion:reduce){.fd,.opt.ok,.toast{animation:none}}
+.asg{margin:10px 0}.asg.now{border-color:var(--blue);border-width:3px}.asg.fin{opacity:.65}.ck{display:flex;gap:10px;align-items:center;padding:7px 0;cursor:pointer}.ck input{width:22px;height:22px;flex:none;accent-color:var(--blue)}.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}.mc{border:2px solid var(--line);border-radius:14px;background:var(--card);padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:2px;font-size:13px}.mc span{font-size:34px}.mc.r1{border-color:var(--blue);border-width:3px}.mc.r2{border-color:var(--hl);border-width:4px}.mc.no{opacity:.5}.monster{font-size:58px;text-align:center;line-height:1.2}.monster.hit{animation:hit .4s}@keyframes hit{30%{transform:translateX(-14px) rotate(-12deg) scale(.85)}60%{transform:translateX(12px) rotate(9deg)}}.bar.hp{max-width:none}.bar.hp i{background:var(--red);transition:width .3s}.dot{display:inline-block;width:14px;height:14px;border-radius:50%}.st:disabled{opacity:.5;cursor:default}.mult{background:var(--hl);color:#14213d;border-radius:6px;padding:0 6px;font-weight:700}.drop{font-size:19px;font-weight:700}@media (prefers-reduced-motion:reduce){.monster.hit{animation:none}}
 </style>
 </head>
 <body>
@@ -134,6 +141,72 @@ const L=[
 ["Tangent to f(x) = sin x at x = 0?",["y = x","y = 0","y = 1","y = −x"],0,"f(0)=0, f′(0)=cos 0 = 1."],
 ["To find the tangent slope you use…",["f′(a)","f(a)","The average rate of change","The IVT"],0,"The derivative gives slope."]]}
 ];
+// ---- Stations for the rest of Semester A. First option is the right one (shuffled when shown). ----
+L.push(
+{id:"impl",t:"Implicit differentiation",lesson:["Use it when x and y are mixed together, like x<sup>2</sup> + y<sup>2</sup> = 25.","Take the derivative of both sides. Every time you differentiate a y, multiply by dy/dx.","Then get dy/dx by itself."],trick:"\"Every y brings a dy/dx with it.\"",qs:[
+["d/dx (y<sup>3</sup>) = ?",["3y<sup>2</sup> dy/dx","3y<sup>2</sup>","3x<sup>2</sup>","y<sup>3</sup> dy/dx"],0,"Power rule, then multiply by dy/dx because y depends on x."],
+["x<sup>2</sup> + y<sup>2</sup> = 25. dy/dx = ?",["−x/y","x/y","−y/x","−2x"],0,"2x + 2y dy/dx = 0, so dy/dx = −x/y."],
+["d/dx (xy) = ?",["y + x dy/dx","x dy/dx","y","1 · dy/dx"],0,"Product rule: (1)(y) + x(dy/dx)."],
+["x<sup>2</sup> + y<sup>2</sup> = 25. Slope at (3, 4)?",["−3/4","3/4","−4/3","4/3"],0,"dy/dx = −x/y = −3/4."],
+["y<sup>2</sup> = 4x. dy/dx = ?",["2/y","4/y","2y","4"],0,"2y dy/dx = 4, so dy/dx = 2/y."],
+["sin y = x. dy/dx = ?",["1/cos y","cos y","1/cos x","−cos y"],0,"cos y · dy/dx = 1."]]},
+{id:"more",t:"Inverse, trig, e and ln rules",lesson:["ln u → u′/u. e<sup>u</sup> → e<sup>u</sup> · u′. a<sup>u</sup> → a<sup>u</sup> · ln a · u′.","arcsin x → 1/√(1 − x<sup>2</sup>). arctan x → 1/(1 + x<sup>2</sup>).","Inverse function: (f<sup>−1</sup>)′(b) = 1/f′(a), where f(a) = b."],trick:"\"Inverse slope = flip the slope at the matching point.\"",qs:[
+["d/dx arctan x = ?",["1/(1 + x<sup>2</sup>)","1/√(1 − x<sup>2</sup>)","sec<sup>2</sup> x","−1/(1 + x<sup>2</sup>)"],0,"Memorize it, or find it on the formula sheet."],
+["d/dx arcsin x = ?",["1/√(1 − x<sup>2</sup>)","1/(1 + x<sup>2</sup>)","cos x","1/√(1 + x<sup>2</sup>)"],0,"The square root version belongs to arcsin."],
+["d/dx 2<sup>x</sup> = ?",["2<sup>x</sup> ln 2","x · 2<sup>x−1</sup>","2<sup>x</sup>","2<sup>x</sup> / ln 2"],0,"a<sup>x</sup> → a<sup>x</sup> ln a. The power rule doesn't work when x is in the exponent."],
+["d/dx ln(3x + 1) = ?",["3/(3x + 1)","1/(3x + 1)","3 ln(3x + 1)","1/3x"],0,"u′/u with u = 3x + 1."],
+["f(2) = 5 and f′(2) = 4. Find (f<sup>−1</sup>)′(5).",["1/4","4","1/5","1/2"],0,"Matching point: f(2) = 5, so flip f′(2)."],
+["d/dx arctan(2x) = ?",["2/(1 + 4x<sup>2</sup>)","1/(1 + 4x<sup>2</sup>)","2/(1 + 2x<sup>2</sup>)","2/√(1 − 4x<sup>2</sup>)"],0,"1/(1 + u<sup>2</sup>) times u′ = 2."]]},
+{id:"linear",t:"Tangent line estimates & L'Hôpital",lesson:["Estimate: L(x) = f(a) + f′(a)(x − a), with a an easy number nearby.","Concave up → the tangent line is below, so the estimate is too low. Concave down → too high.","L'Hôpital: for 0/0 or ∞/∞ only, differentiate the top and bottom separately. Use it only where your class allows."],trick:"\"Zoom in far enough and a curve looks like its tangent line.\"",qs:[
+["Estimate √4.1 with a tangent line at a = 4.",["2.025","2.05","2.1","2.0025"],0,"2 + (1/4)(0.1) = 2.025."],
+["f(1) = 3 and f′(1) = 2. Estimate f(1.2).",["3.4","3.2","5.4","2.6"],0,"3 + 2(0.2) = 3.4."],
+["f is concave up. A tangent line estimate is…",["Too low","Too high","Exact","Impossible to tell"],0,"A concave up curve bends above its tangent lines."],
+["Estimate ln(1.05) using a = 1.",["0.05","1.05","0.5","0"],0,"ln 1 = 0 and the slope is 1, so 0 + 1(0.05)."],
+["L'Hôpital: lim<sub>x→0</sub> (e<sup>x</sup> − 1)/x = ?",["1","0","e","Does not exist"],0,"0/0, so differentiate each: e<sup>x</sup>/1 → 1."],
+["When can you use L'Hôpital?",["Only for 0/0 or ∞/∞","For any fraction","Only as x → 0","For any product"],0,"Check the form first, every time."]]},
+{id:"fgraph",t:"Reading f, f′ and f″ graphs",lesson:["f′ positive → f is going up. f′ negative → f is going down.","f″ positive → f bends up. f″ negative → f bends down.","On a graph of f′: crossing from + to − is a max of f. A turn in f′ is an inflection point of f."],trick:"\"First: up or down. Second: cup or frown.\"",qs:[
+["On an interval f′(x) &gt; 0. So f is…",["Increasing","Decreasing","Concave up","Positive"],0,"Positive slope means going up."],
+["f′ changes from positive to negative at x = 2. f has…",["A relative max","A relative min","An inflection point","A zero"],0,"Up, then down."],
+["The graph of f′ is increasing. So f is…",["Concave up","Increasing","Concave down","Positive"],0,"f′ increasing means f″ &gt; 0."],
+["The graph of f′ has a peak at x = 1. At x = 1, f has…",["An inflection point","A relative max","A relative min","A hole"],0,"f″ changes sign there."],
+["The graph of f′ is below the x-axis. So f is…",["Decreasing","Increasing","Concave down","Negative"],0,"The sign of f′ tells up or down."],
+["f″(x) &lt; 0 means f is…",["Concave down","Decreasing","Negative","Concave up"],0,"It bends like a frown."]]},
+{id:"falg",t:"Maxes, mins & concavity",lesson:["Critical points: f′(x) = 0 or f′ doesn't exist.","Second derivative test: f′(c) = 0 and f″(c) &gt; 0 → min. f″(c) &lt; 0 → max.","Absolute max or min on [a, b]: test critical points AND both ends."],trick:"\"Candidates, then compare.\"",qs:[
+["Critical points of f(x) = x<sup>3</sup> − 3x?",["x = −1 and 1","x = 0","x = ±√3","x = 3"],0,"3x<sup>2</sup> − 3 = 0."],
+["For f(x) = x<sup>3</sup> − 3x, x = 1 is a…",["Relative min","Relative max","Inflection point","Hole"],0,"f″ = 6x, and f″(1) = 6 &gt; 0."],
+["Inflection point of f(x) = x<sup>3</sup> − 6x<sup>2</sup>?",["x = 2","x = 4","x = 0","x = 6"],0,"f″ = 6x − 12 = 0 and it changes sign."],
+["f′(c) = 0 and f″(c) &lt; 0. At c there is a…",["Relative max","Relative min","Inflection point","Vertical asymptote"],0,"Flat and bending down is a hilltop."],
+["Absolute max of f(x) = x<sup>2</sup> − 2x on [0, 3]?",["3","0","−1","1"],0,"f(0)=0, f(1)=−1, f(3)=3."],
+["Where is f(x) = x<sup>2</sup> − 4x increasing?",["x &gt; 2","x &lt; 2","x &gt; 4","Everywhere"],0,"f′ = 2x − 4 &gt; 0."]]},
+{id:"motion",t:"Motion",lesson:["Position s(t). Velocity v = s′. Acceleration a = v′ = s″.","At rest: v = 0. Changes direction: v changes sign.","Speeding up: v and a have the same sign. Speed = |v|."],trick:"\"Same signs speed up, different signs slow down.\"",qs:[
+["s(t) = t<sup>2</sup> − 6t. When is it at rest?",["t = 3","t = 6","t = 0","t = 2"],0,"v = 2t − 6 = 0."],
+["s(t) = t<sup>3</sup>. Velocity at t = 2?",["12","8","6","4"],0,"v = 3t<sup>2</sup> = 12."],
+["s(t) = t<sup>3</sup>. Acceleration at t = 2?",["12","6","8","3"],0,"a = 6t = 12."],
+["v(3) = −4 and a(3) = 2. The particle is…",["Slowing down","Speeding up","At rest","Moving right"],0,"Signs differ."],
+["v(t) &lt; 0 means the particle is moving…",["Left (or down)","Right (or up)","Faster","Not at all"],0,"Velocity's sign is direction."],
+["v(1) = −5. The speed at t = 1 is…",["5","−5","0","25"],0,"Speed is the size of velocity."]]},
+{id:"slope",t:"Slope fields & differential equations",lesson:["A differential equation gives the slope: dy/dx = something.","Slope field: plug each point into dy/dx and draw that slope.","To solve y′ = f(x)g(y): put y's on one side, x's on the other, integrate both, add + C."],trick:"\"Look for flat spots first.\"",qs:[
+["dy/dx = x − y. Slope at (3, 1)?",["2","−2","4","1/3"],0,"3 − 1 = 2."],
+["For dy/dx = y − 2, the segments are flat where…",["y = 2","x = 2","y = 0","x = 0"],0,"Slope 0 when y − 2 = 0."],
+["For dy/dx = x, segments in the same column are…",["All the same slope","All flat","All different","Vertical"],0,"The slope only depends on x."],
+["Solve dy/dx = 2x.",["y = x<sup>2</sup> + C","y = 2x<sup>2</sup> + C","y = 2 + C","y = x + C"],0,"The derivative of x<sup>2</sup> is 2x."],
+["dy/dx = 2x and y(1) = 4. y = ?",["x<sup>2</sup> + 3","x<sup>2</sup> + 4","x<sup>2</sup> − 3","2x + 2"],0,"4 = 1 + C, so C = 3."],
+["Which function solves dy/dx = y?",["y = e<sup>x</sup>","y = x<sup>2</sup>","y = ln x","y = sin x"],0,"e<sup>x</sup> is its own derivative."]]},
+{id:"opt",t:"Optimization & the Mean Value Theorem",lesson:["Write what you want to maximize or minimize, get it down to one variable, set its derivative to 0.","Check your answer is really a max or min, and that it makes sense.","MVT: if f is continuous on [a, b] and differentiable inside, some c has f′(c) = (f(b) − f(a))/(b − a)."],trick:"\"One equation to optimize, one to substitute.\"",qs:[
+["Two numbers add to 10. The largest product is…",["25","24","100","50"],0,"P = x(10 − x), P′ = 10 − 2x = 0, x = 5."],
+["Rectangle with perimeter 20. Largest area?",["25","100","20","50"],0,"A = x(10 − x), so a 5 by 5 square."],
+["f(x) = x<sup>2</sup> − 8x + 1 has its minimum at…",["x = 4","x = 8","x = −4","x = 1"],0,"2x − 8 = 0."],
+["MVT for f(x) = x<sup>2</sup> on [0, 6]: c = ?",["3","6","2","36"],0,"Average slope 36/6 = 6, and 2c = 6."],
+["MVT needs f to be…",["Continuous on [a, b] and differentiable on (a, b)","Increasing","Positive","A polynomial only"],0,"Say both conditions on written questions."],
+["f(1) = 2 and f(5) = 14, with f differentiable. Some c has f′(c) = ?",["3","12","4","7"],0,"(14 − 2)/(5 − 1) = 3."]]},
+{id:"rr",t:"Related rates",lesson:["Draw it, name what's changing, write one equation that connects them.","Differentiate both sides with respect to time t. Every variable gets a d/dt.","Plug in the numbers LAST."],trick:"\"Equation, derivative, then numbers.\"",qs:[
+["Differentiate A = πr<sup>2</sup> with respect to t.",["dA/dt = 2πr dr/dt","dA/dt = 2πr","dA/dt = πr<sup>2</sup> dr/dt","dA/dt = 2π dr/dt"],0,"Chain rule: r depends on t."],
+["r = 5, dr/dt = 3. How fast is the circle's area growing?",["30π","15π","25π","75π"],0,"2π(5)(3) = 30π."],
+["A square's side is 4 and grows 2 per second. dA/dt = ?",["16","8","32","4"],0,"A = s<sup>2</sup>, so 2(4)(2) = 16."],
+["x<sup>2</sup> + y<sup>2</sup> = 25, x = 3, y = 4, dx/dt = 4. dy/dt = ?",["−3","3","−4","−16/3"],0,"2(3)(4) + 2(4)dy/dt = 0."],
+["A cube's edge is 2 and grows 1 per second. dV/dt = ?",["12","8","6","4"],0,"3s<sup>2</sup> ds/dt = 3(4)(1)."],
+["When do you plug in the given numbers?",["After differentiating","Before differentiating","Never","Only into the answer choices"],0,"Plugging in early freezes a changing value."]]}
+);
 const K="calcquest-v1";
 let S={xp:0,best:0,stars:{},miss:[],log:[]};
 try{const s=JSON.parse(localStorage.getItem(K)||"null");if(s)S=Object.assign(S,s)}catch(e){}
@@ -155,8 +228,8 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const allQ=()=>L.flatMap(l=>l.qs.map((q,i)=>({q,key:l.id+":"+i,t:l.t})));
 function header(){const p=S.xp%100;return `<div class="top"><div><h1>Calc <span class="mark">Quest</span></h1><div class="lvl">Level ${lvl(S.xp)} · ${rank(S.xp)}</div><div class="bar" aria-label="XP to next level"><i style="width:${p}%"></i></div></div><div class="stats"><span class="pill">⚡ ${S.xp} XP</span><span class="pill">🔥 best streak ${S.best}</span><span class="pill">★ ${Object.values(S.stars).reduce((a,b)=>a+b,0)}/${L.length*3}</span></div></div>`}
 function map(){
- const st=L.map((l,i)=>{const s=S.stars[l.id]||0;return `<button class="st" data-go="${l.id}"><span class="n">Station ${i+1}</span><span class="t">${l.t}</span><span class="stars" aria-label="${s} of 3 stars">${"★".repeat(s)}${"☆".repeat(3-s)}</span></button>`}).join("");
- app.innerHTML=header()+`<p>Covers everything on your <b>1st Summative</b> (Unit 1: limits, continuity, derivatives, product/quotient/chain rules). Read the card, then answer. 3 hearts per run. Get 5/5 for 3 stars.</p><div class="map"><button class="st" data-cr="0" style="background:var(--hl);color:#14213d"><span class="n" style="color:inherit">Under 10 minutes</span><span class="t">Quick review before the test</span><span>${CR.length} slides with only what you need most.</span></button><button class="st" data-words style="border-color:var(--blue)"><span class="n">Word Bank</span><span class="t">What the words mean and what to do</span><span>${V.filter(v=>v.set===1&&wl(v.id)>0).length} of ${V.filter(v=>v.set===1).length} test words learned</span></button>${st}<button class="st boss" data-go="boss"><span class="n">Boss</span><span class="t">Summative Sim: 15 mixed questions</span><span>Stuck? Tap Explain it to learn it. It counts as a miss.</span></button>${S.miss.length?`<button class="st" data-go="review"><span class="n">Review pile</span><span class="t">${S.miss.length} question${S.miss.length>1?"s":""} you missed</span><span>Clear them to master it</span></button>`:""}</div><div class="row"><button class="btn ghost" id="lg">📓 My log</button></div><p class="foot">Progress and your log are saved only in this browser. Daily habit: 1 station + review pile before your Canvas lesson. Sample questions written to match the UTHS Unit 1 topics; they're practice, not the real exam.</p>`;
+ const st=L.filter(l=>UNIT1.includes(l.id)).map((l,i)=>{const s=S.stars[l.id]||0;return `<button class="st" data-go="${l.id}"><span class="n">Station ${i+1}</span><span class="t">${l.t}</span><span class="stars" aria-label="${s} of 3 stars">${"★".repeat(s)}${"☆".repeat(3-s)}</span></button>`}).join("");
+ app.innerHTML=header()+`<p>Covers everything on your <b>1st Summative</b> (Unit 1: limits, continuity, derivatives, product/quotient/chain rules). Read the card, then answer. 3 hearts per run. Get 5/5 for 3 stars.</p><div class="map">${plannerTile()}<button class="st boss" data-feed="${at()}" style="grid-column:1/-1"><span class="n">Keep going</span><span class="t">Endless practice: ${PATH[at()][0]}</span><span>One card at a time. It brings back what you miss. ${today().n} of ${GOAL} today.</span></button><button class="st" data-path style="border-color:var(--blue)"><span class="n">Course path</span><span class="t">The whole semester in order</span><span>Step ${at()+1} of ${PATH.length}</span></button>${extraTiles()}<button class="st" data-cr="0" style="background:var(--hl);color:#14213d"><span class="n" style="color:inherit">Under 10 minutes</span><span class="t">Quick review before the test</span><span>${CR.length} slides with only what you need most.</span></button><button class="st" data-words style="border-color:var(--blue)"><span class="n">Word Bank</span><span class="t">What the words mean and what to do</span><span>${V.filter(v=>v.set===1&&wl(v.id)>0).length} of ${V.filter(v=>v.set===1).length} test words learned</span></button>${st}<button class="st boss" data-go="boss"><span class="n">Boss</span><span class="t">Summative Sim: 15 mixed questions</span><span>Stuck? Tap Explain it to learn it. It counts as a miss.</span></button>${S.miss.length?`<button class="st" data-go="review"><span class="n">Review pile</span><span class="t">${S.miss.length} question${S.miss.length>1?"s":""} you missed</span><span>Clear them to master it</span></button>`:""}</div><div class="row"><button class="btn ghost" id="lg">📓 My log</button></div><p class="foot">Progress and your log are saved only in this browser. Daily habit: 1 station + review pile before your Canvas lesson. Sample questions written to match the UTHS Unit 1 topics; they're practice, not the real exam.</p>`;
 }
 let R=null;
 function startLevel(id){const l=L.find(x=>x.id===id);
@@ -173,7 +246,7 @@ function ask(){
   const pick=b?+b.dataset.i:-1,ok=pick===ans;app.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.i===ans)x.classList.add("ok")});
   if(ok){r.right++;r.streak++;S.xp+=10+Math.min(r.streak,5)*2;S.best=Math.max(S.best,r.streak);S.miss=S.miss.filter(k=>k!==it.key)}
   else{if(b)b.classList.add("no");r.streak=0;r.hearts--;if(!S.miss.includes(it.key))S.miss.push(it.key)}
-  save();
+  rec(it.key,ok);save();
   const last=r.i>=r.qs.length-1||r.hearts<=0,st=r.id==="boss"&&L.find(l=>l.id===it.key.split(":")[0]);
   document.getElementById("fb").innerHTML=`<div class="why"><b style="color:var(${ok?"--grn":"--red"})">${ok?"Nice! +"+(10+Math.min(r.streak,5)*2)+" XP":b?"Not quite. It's in your review pile now.":"Here's how it works. It's in your review pile now."}</b><br>${b?"":`<b>Answer:</b> ${opts[ans]}<br>`}${why}${st&&!ok?`<div class="trick"><b>How to do this kind: ${st.t}</b><ul>${st.lesson.map(x=>`<li>${x}</li>`).join("")}</ul><b>Memory trick:</b> ${st.trick}</div>`:""}</div><div class="row"><button class="btn" id="nx">${last?"See results":"Next →"}</button></div>`;
   linkWords(".why");
@@ -193,6 +266,12 @@ function done(){const r=R,n=r.qs.length,pct=Math.round(r.right/n*100);
 }
 app.addEventListener("click",e=>{
  const w=e.target.closest("[data-word]"),wm=e.target.closest("[data-wm]"),ws=e.target.closest("[data-ws]");
+ const fd=e.target.closest("[data-feed]"),sp=e.target.closest("[data-step]"),hr=e.target.closest("[data-here]");
+ if(fd){feed(+fd.dataset.feed);return}
+ if(sp){step(+sp.dataset.step);return}
+ if(hr){S.at=+hr.dataset.here;save();path();return}
+ if(e.target.closest("[data-path]")){path();return}
+ if(e.target.closest("[data-stop]")){stopFeed();return}
  const cr=e.target.closest("[data-cr]");if(cr){cram(+cr.dataset.cr,cr.hasAttribute("data-show"));return}
  if(w){wordPop(w.dataset.word);return}
  if(ws){wset=+ws.dataset.ws;words();return}
@@ -201,7 +280,7 @@ app.addEventListener("click",e=>{
  if(e.target.closest("#lg")){logView();return}const g=e.target.closest("[data-go]"),h=e.target.closest("[data-home]");
  if(h){map();return}
  if(!g)return;const id=g.dataset.go;
- if(id==="boss")run(shuf(allQ()).slice(0,15),"boss");
+ if(id==="boss")run(shuf(Qs(UNIT1)).slice(0,15),"boss");
  else if(id==="review"){const qs=allQ().filter(x=>S.miss.includes(x.key));if(qs.length)run(qs,"review")}
  else startLevel(id);
 });
@@ -418,6 +497,277 @@ function cram(i,shown){
  document.getElementById("crn").focus({preventScroll:true});if(!shown)scrollTo(0,0);
 }
 document.addEventListener("keydown",e=>{if(!app.querySelector(".cr"))return;if(e.key==="ArrowRight")document.getElementById("crn").click();if(e.key==="ArrowLeft")app.querySelector("[data-cr]:not([disabled])").id!=="crn"&&app.querySelector("[data-cr]").click()});
+// ---- Course path + the endless feed ----
+const UNIT1=["lim","cont","alg","inf","def","basic","prod","chain","tan"];
+const UNIT2=["impl","more","linear","fgraph","falg","motion","slope"];
+const PATH=[
+["Limits & continuity","Unit 1, Lesson 1 · assignment 01",["lim","cont"]],
+["Calculating limits","Unit 1, Lesson 2 · assignment 02",["alg","inf"]],
+["Rates of change & the derivative","Unit 1, Lesson 3 · assignment 03",["def","basic"]],
+["Product, quotient & chain rules","Unit 1, Lesson 4 · assignment 04",["prod","chain","tan"]],
+["1st Summative","Proctored exam",UNIT1],
+["Implicit differentiation","Lesson 5 · assignment 05",["impl"]],
+["More rules & tangent estimates","Lesson 6 · assignment 06 · plan: Dec 30",["more","linear"]],
+["Function analysis with graphs","Unit 2, Lesson 1 · assignment 07 · plan: Dec 30",["fgraph"]],
+["Function analysis with algebra","Unit 2, Lesson 2 · assignment 08 · plan: Dec 31",["falg"]],
+["Motion","Unit 2, Lesson 3 · assignment 09 · plan: Dec 31",["motion"]],
+["Slope fields","Unit 2, Lesson 4 · assignment 10 · plan: Jan 1",["slope"]],
+["2nd Summative","Proctored exam · plan: Jan 1, before sunset",UNIT2],
+["Optimization & MVT","Unit 2, Lesson 5 · assignment 11 · plan: Jan 2 after sunset",["opt"]],
+["Related rates","Unit 2, Lesson 6 · assignment 12 · plan: Jan 3",["rr"]],
+["Final Exam","Everything · plan: Jan 4",UNIT1.concat(UNIT2,["opt","rr"])]];
+const GOAL=30,WAIT=[3*6e4,10*6e4,4*36e5,864e5,2*864e5,4*864e5];
+if(!S.q||typeof S.q!=="object")S.q={};
+const at=()=>Number.isInteger(S.at)&&S.at>=0&&S.at<PATH.length?S.at:6;
+const Qs=ids=>allQ().filter(x=>ids.includes(x.key.split(":")[0]));
+const info=k=>S.q[k]||(S.miss.includes(k)?{b:0,due:0,m:1,n:1}:null);
+// One record per question. Right moves it up a box (seen later), wrong drops it to the bottom (seen soon).
+function rec(key,ok){const q=info(key)||{b:0,due:0,m:0,n:0};q.n++;if(ok)q.b=Math.min(5,q.b+1);else{q.b=0;q.m++}q.due=Date.now()+WAIT[q.b];S.q[key]=q}
+const mastery=ids=>{const a=Qs(ids);return a.length?Math.round(100*a.reduce((s,x)=>s+Math.min(3,(info(x.key)||{b:0}).b),0)/(3*a.length)):0};
+
+function path(){
+ const cur=at();
+ app.innerHTML=header()+`<h2>Course path</h2><p>Everything in order. The bar shows how well you know each step. Tap a step to study it.</p><div class="pl">${PATH.map((p,i)=>{const m=mastery(p[2]);return `<button class="wr ${i===cur?"now":""}" data-step="${i}"><span><b>${i+1}. ${p[0]}</b>${i===cur?' <span class="tag">You are here</span>':""}<br><span class="sm">${p[1]}</span><span class="bar" style="display:block"><i style="display:block;width:${m}%"></i></span></span><span class="sm">${m}%</span></button>`}).join("")}</div><div class="row"><button class="btn ghost" data-home>Back to map</button></div>`;
+ scrollTo(0,0);
+}
+function step(i){
+ const p=PATH[i];
+ app.innerHTML=header()+`<div class="card pop"><h2>${p[0]}</h2><p class="sm">${p[1]} · ${mastery(p[2])}% known</p><div class="row"><button class="btn" data-feed="${i}">Practice this</button>${i===at()?"":`<button class="btn ghost" data-here="${i}">I'm on this step</button>`}</div><p><b>Lessons</b></p>${p[2].map(id=>{const l=L.find(x=>x.id===id);return `<button class="wr" data-go="${id}"><b>${l.t}</b><span class="sm">${mastery([id])}%</span></button>`}).join("")}<div class="row"><button class="btn ghost" data-path>Back to the path</button></div></div>`;
+ scrollTo(0,0);
+}
+
+// ---- Fresh-number questions: the feed never runs out. [question, [right, wrong x3], 0, why, self-check] ----
+const rn=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const sup=n=>n===1?"":`<sup>${n}</sup>`;
+const num=(f,x)=>(f(x+1e-6)-f(x-1e-6))/2e-6,near=(a,b)=>Math.abs(a-b)<1e-3*Math.max(1,Math.abs(b));
+function mc(q,right,wrong,why,chk){const o=[...new Set([String(right),...wrong.map(String)])];return o.length<4?null:[q,o.slice(0,4),0,why,chk]}
+const GEN=[
+["basic",()=>{const a=rn(2,9),n=rn(3,6),b=rn(2,9);return mc(`d/dx (${a}x${sup(n)} + ${b}x) = ?`,`${a*n}x${sup(n-1)} + ${b}`,[`${a*n}x${sup(n)} + ${b}`,`${a}x${sup(n-1)} + ${b}`,`${a*n}x${sup(n-1)} + ${b}x`,`${a*(n-1)}x${sup(n-1)} + ${b}`],"Bring the power down, then lower it by 1. The x term leaves its number.",()=>near(num(x=>a*x**n+b*x,1.3),a*n*1.3**(n-1)+b))}],
+["chain",()=>{const a=rn(2,7),b=rn(1,9),n=rn(3,7);return mc(`d/dx (${a}x + ${b})${sup(n)} = ?`,`${a*n}(${a}x + ${b})${sup(n-1)}`,[`${n}(${a}x + ${b})${sup(n-1)}`,`${a*n}(${a}x + ${b})${sup(n)}`,`${a*n}x${sup(n-1)}`,`${a}(${a}x + ${b})${sup(n-1)}`],`Outside: ${n}( )${sup(n-1)}. Inside derivative: ${a}. Multiply them.`,()=>near(num(x=>(a*x+b)**n,.2),a*n*(a*.2+b)**(n-1)))}],
+["chain",()=>{const a=rn(2,9),s=rn(0,1),f=s?"cos":"sin",r=s?`−${a} sin(${a}x)`:`${a} cos(${a}x)`;return mc(`d/dx ${f}(${a}x) = ?`,r,[s?`${a} sin(${a}x)`:`−${a} cos(${a}x)`,s?`−sin(${a}x)`:`cos(${a}x)`,s?`−${a} sin x`:`${a} cos x`],`Derivative of ${f}, keep ${a}x inside, times ${a}.`,()=>near(num(x=>Math[f](a*x),.4),s?-a*Math.sin(a*.4):a*Math.cos(a*.4)))}],
+["prod",()=>{const n=rn(2,6);return mc(`d/dx (x${sup(n)} · e<sup>x</sup>) = ?`,`${n}x${sup(n-1)}e<sup>x</sup> + x${sup(n)}e<sup>x</sup>`,[`${n}x${sup(n-1)}e<sup>x</sup>`,`x${sup(n)}e<sup>x</sup>`,`${n}x${sup(n-1)}e<sup>x</sup> − x${sup(n)}e<sup>x</sup>`],"f′g + fg′.",()=>near(num(x=>x**n*Math.exp(x),.7),(n*.7**(n-1)+.7**n)*Math.exp(.7)))}],
+["alg",()=>{const a=rn(2,12);return mc(`lim<sub>x→${a}</sub> (x<sup>2</sup> − ${a*a})/(x − ${a})`,2*a,[0,a,a*a,"Does not exist"],`Factor: (x − ${a})(x + ${a}). Cancel, then plug in.`,()=>near(((a+1e-6)**2-a*a)/1e-6,2*a))}],
+["alg",()=>{const a=rn(1,7),b=rn(1,7);if(a===b)return null;return mc(`lim<sub>x→${a}</sub> (x<sup>2</sup> − ${a+b}x + ${a*b})/(x − ${a})`,a-b,[b-a,a+b,0,a,"Does not exist"],`Top is (x − ${a})(x − ${b}). Cancel and you get ${a} − ${b}.`,()=>{const x=a+1e-6;return near((x*x-(a+b)*x+a*b)/(x-a),a-b)})}],
+["inf",()=>{const b=rn(2,5),k=rn(2,6),c=rn(1,9);return mc(`lim<sub>x→∞</sub> (${b*k}x<sup>2</sup> + ${c})/(${b}x<sup>2</sup> − x)`,k,[0,"∞",b*k,c,k+1],`Same biggest power, so ${b*k}/${b} = ${k}.`,()=>near((b*k*1e14+c)/(b*1e14-1e7),k))}],
+["cont",()=>{const a=rn(2,6),k=rn(2,8),m=a*k-a;return mc(`f(x) = kx for x &lt; ${a}, and x ${m<0?"−":"+"} ${Math.abs(m)} for x ≥ ${a}. What k makes it continuous?`,k,[k+1,k-1,m,a],`Both pieces must match at ${a}: ${a}k = ${a+m}.`,()=>k*a===a+m)}],
+["def",()=>{const a=rn(0,4),b=a+rn(2,5);return mc(`Average rate of change of x<sup>2</sup> from ${a} to ${b}?`,a+b,[b-a,2*b,b*b-a*a,2*a,a+b+2],`(${b*b} − ${a*a})/(${b} − ${a}) = ${a+b}.`,()=>(b*b-a*a)/(b-a)===a+b)}],
+["tan",()=>{const a=rn(2,7);return mc(`Tangent line to y = x<sup>2</sup> at x = ${a}?`,`y = ${2*a}x − ${a*a}`,[`y = ${2*a}x + ${a*a}`,`y = ${a}x − ${a*a}`,`y = 2x − ${a*a}`,`y = ${2*a}x`],`Point (${a}, ${a*a}), slope ${2*a}.`,()=>2*a*a-a*a===a*a)}],
+["impl",()=>{const [x,y,r]=[[3,4,25],[4,3,25],[6,8,100],[8,6,100],[5,12,169],[12,5,169]][rn(0,5)],g=(p,q)=>{let a=p,b=q;while(b)[a,b]=[b,a%b];return `${p/a}/${q/a}`};return mc(`x<sup>2</sup> + y<sup>2</sup> = ${r}. Slope at (${x}, ${y})?`,"−"+g(x,y),[g(x,y),"−"+g(y,x),g(y,x)],"dy/dx = −x/y.",()=>near(num(t=>Math.sqrt(r-t*t),x),-x/y))}],
+["more",()=>{const a=rn(2,9),b=rn(1,9);return mc(`d/dx ln(${a}x + ${b}) = ?`,`${a}/(${a}x + ${b})`,[`1/(${a}x + ${b})`,`${a} ln(${a}x + ${b})`,`1/(${a}x)`],"u′/u.",()=>near(num(x=>Math.log(a*x+b),2),a/(2*a+b)))}],
+["motion",()=>{const a=rn(2,6),t=rn(1,5);return mc(`s(t) = ${a}t<sup>2</sup>. Velocity at t = ${t}?`,2*a*t,[a*t*t,a*t,2*a,2*t],`v = s′ = ${2*a}t.`,()=>near(num(x=>a*x*x,t),2*a*t))}],
+["falg",()=>{const h=rn(1,9);return mc(`Where does f(x) = x<sup>2</sup> − ${2*h}x have its minimum?`,`x = ${h}`,[`x = ${2*h}`,`x = −${h}`,"x = 0"],`f′ = 2x − ${2*h} = 0.`,()=>near(num(x=>x*x-2*h*x,h),0))}],
+["rr",()=>{const r=rn(2,9),v=rn(2,5);return mc(`A circle's radius is ${r} and grows ${v} per second. dA/dt = ?`,`${2*r*v}π`,[`${r*r*v}π`,`${2*r}π`,`${r*v}π`,`${2*r*v+v}π`],"dA/dt = 2πr · dr/dt.",()=>near(num(t=>(r+v*t)**2,0),2*r*v))}]
+];
+const gens=ids=>GEN.map(([id,f],i)=>({id,f,i})).filter(g=>ids.includes(g.id)).map(g=>{const make=()=>{let q;while(!(q=g.f()));return q};return {key:g.id+":g"+g.i,t:L.find(l=>l.id===g.id).t,gen:make,q:make()}});
+
+// ---- Juice: sound, confetti, pop-ups ----
+let AC=null;
+function beep(notes){if(S.quiet)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.07;o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.15)})}catch(e){}}
+const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+function burst(n){if(calm())return;for(let i=0;i<n;i++){const s=document.createElement("i");s.className="bit";s.style.cssText=`left:${Math.random()*100}vw;background:hsl(${rn(0,359)} 90% 62%);animation-delay:${Math.random()*.25}s`;document.body.appendChild(s);setTimeout(()=>s.remove(),1700)}}
+function toast(msg){const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+// ---- The feed ----
+let F=null;
+function feed(i){
+ const step=i===undefined?at():i,ids=PATH[step][2];
+ const before=PATH.slice(0,step).flatMap(p=>p[2]);
+ F={step,recent:[],seen:{},topicMiss:{},pool:Qs(ids).concat(gens(ids)),old:Qs([...new Set(before)].filter(x=>!ids.includes(x))),redo:[],last:"",n:0,right:0,combo:0,t0:Date.now(),xp0:S.xp};
+ next();
+}
+// What comes next: a miss from a few cards ago, then what's due, then new ones, with an old one mixed in.
+function choose(){
+ const f=F,now=Date.now(),notLast=a=>a.filter(x=>x.key!==f.last);
+ f.redo.forEach(r=>r.in--);
+ const r=f.wasRedo?-1:f.redo.findIndex(x=>x.in<=0&&x.it.key!==f.last);f.wasRedo=r>=0;if(r>=0)return [f.redo.splice(r,1)[0].it,"One you missed"];
+ const due=a=>notLast(a).filter(x=>{const q=info(x.key);return q&&q.due<=now});
+ const fresh=notLast(f.pool).filter(x=>!info(x.key));
+ const weight=a=>{const w=a.map(x=>{const q=info(x.key)||{b:0,m:0};return 1+2*Math.min(q.m,4)+(5-q.b)});let t=Math.random()*w.reduce((s,v)=>s+v,0);return a[w.findIndex(v=>(t-=v)<0)]||a[0]};
+ const old=due(f.old),mine=due(f.pool);
+ const rough=f.recent.length>=4&&f.recent.filter(x=>x).length/f.recent.length<.5,easy=notLast(f.pool.concat(f.old)).filter(x=>(info(x.key)||{b:0}).b>=1);
+ if(rough&&easy.length&&Math.random()<.6)return [weight(easy),"Confidence one"];
+ if(old.length&&Math.random()<.2)return [weight(old),"Keeping it fresh"];
+ if(mine.length&&(!fresh.length||Math.random()<.5))return [weight(mine),"Review"];
+ if(fresh.length)return [shuf(fresh)[0],"New"];
+ const g=notLast(f.pool.filter(x=>x.gen));if(g.length&&Math.random()<.6)return [shuf(g)[0],"Fresh numbers"];
+ return [weight(notLast(f.pool.concat(f.old))),"Sharpening"];
+}
+function today(){const d=new Date().toDateString();if(!S.day||S.day.d!==d){const y=new Date(Date.now()-864e5).toDateString();S.day={d,n:0,run:S.day&&S.day.d===y&&S.day.n>=GOAL?(S.day.run||0):0}}return S.day}
+function next(){
+ const f=F;let [it,why]=f.held||choose();f.held=null;
+ const tid=it.key.split(":")[0],known=Object.keys(S.q).some(k=>k.startsWith(tid+":"))||S.stars[tid];
+ if(!f.seen[tid]&&(!known||f.topicMiss[tid]>=2)){f.seen[tid]=1;f.topicMiss[tid]=0;f.held=[it,why];learnCard(tid);return}
+ if(it.gen)it={...it,q:it.gen()};f.it=it;f.last=it.key;f.shown=Date.now();
+ const [q,opts,ans]=it.q,order=shuf(opts.map((o,i)=>i)),d=today();
+ app.innerHTML=`<div class="card fd pop"><div class="hud"><span>${why} · ${it.t}</span><span>${f.combo>1?"🔥 "+f.combo+" in a row":""}${f.combo>=3?` <span class="mult">x${Math.min(4,1+Math.floor(f.combo/3))}</span>`:""} <button class="snd" id="snd" aria-label="Sound on or off">${S.quiet?"🔇":"🔊"}</button></span></div><div class="bar" style="max-width:none" aria-label="Today's goal"><i style="width:${Math.min(100,100*d.n/GOAL)}%"></i></div><p class="sm">🎁 ${10-f.n%10===1?"Next card opens a chest!":10-f.n%10+" more to a chest"} · ${d.n} of ${GOAL} today${d.run?" · "+d.run+" day streak":""}</p><div class="q">${q}</div><div class="opts">${order.map(i=>`<button class="opt" data-i="${i}">${opts[i]}</button>`).join("")}</div><div id="fb"><div class="row"><button class="btn ghost" id="idk">I don't know, teach me</button><button class="btn ghost" data-stop>Stop</button></div></div></div>`;
+ scrollTo(0,0);
+ app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>judge(+b.dataset.i,b));
+ document.getElementById("idk").onclick=()=>judge(-1);
+ document.getElementById("snd").onclick=e=>{S.quiet=!S.quiet;save();e.target.textContent=S.quiet?"🔇":"🔊"};
+}
+function learnCard(id){
+ const l=L.find(x=>x.id===id);
+ app.innerHTML=`<div class="card fd pop"><div class="hud"><span>Quick look first</span><span></span></div><h2>${l.t}</h2><ul>${l.lesson.map(x=>`<li>${x}</li>`).join("")}</ul><div class="trick"><b>Memory trick:</b> ${l.trick}</div><div class="row"><button class="btn" id="nx">Quiz me ↑</button><button class="btn ghost" data-stop>Stop</button></div></div>`;
+ scrollTo(0,0);const b=document.getElementById("nx");b.onclick=next;b.focus({preventScroll:true});
+}
+function judge(pick,b){
+ const f=F,it=f.it,[q,opts,ans,why]=it.q,ok=pick===ans,d=today();
+ app.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.i===ans)x.classList.add("ok")});if(b&&!ok)b.classList.add("no");
+ const tid=it.key.split(":")[0],was=mastery([tid]),fast=ok&&Date.now()-f.shown<9000;
+ rec(it.key,ok);if(fast)rec(it.key,true);f.n++;d.n++;let gain=0,bonus=false;
+ f.recent=f.recent.concat(ok).slice(-6);f.topicMiss[tid]=ok?0:(f.topicMiss[tid]||0)+1;
+ if(ok){f.right++;f.combo++;gain=(10+Math.min(f.combo,5)*2+(fast?5:0))*Math.min(4,1+Math.floor(f.combo/3));if(Math.random()<1/8){gain+=25;bonus=true}S.xp+=gain;S.best=Math.max(S.best,f.combo);S.miss=S.miss.filter(k=>k!==it.key);beep((f.combo>4?[660,880,1175]:[660,880]).map(h=>h*(1+Math.min(f.combo,12)/24)));if(bonus||f.combo%5===0)burst(36)}
+ else{f.combo=0;beep([220]);if(!it.gen&&!S.miss.includes(it.key))S.miss.push(it.key);if(!f.redo.some(x=>x.it.key===it.key))f.redo.push({it,in:3})}
+ const hit=d.n>=GOAL&&!d.hit;if(hit){d.hit=1;d.run=(d.run||0)+1;burst(90)}
+ const now=mastery([tid]),step=[34,67,100].find(x=>was<x&&now>=x);if(step){toast("⬆ "+it.t+": "+now+"%");burst(50)}
+ if(f.n%10===0){const c=rn(20,60);S.xp+=c;const dr=drop();toast("+"+c+" XP · "+dr.text);beep([523,659,784,1047])}
+ save();
+ const l=L.find(x=>x.id===it.key.split(":")[0]);
+ const more=`<div class="trick"><b>How to do this kind: ${l.t}</b><ul>${l.lesson.map(x=>`<li>${x}</li>`).join("")}</ul><b>Memory trick:</b> ${l.trick}</div>`;
+ document.getElementById("fb").innerHTML=`<div class="why"><b style="color:var(${ok?"--grn":"--red"})">${ok?(bonus?"🎁 Bonus! ":"Nice! ")+"+"+gain+" XP"+(fast?" ⚡ quick":""):"Not yet. It comes back in a few cards."}</b><br>${why}${ok?`<div id="more"></div>`:more}</div><div class="row"><button class="btn" id="nx">Next ↑</button>${ok?`<button class="btn ghost" id="wy">Why?</button>`:""}<button class="btn ghost" id="ai">Copy for an AI tutor</button><button class="btn ghost" data-stop>Stop</button></div>`;
+ const nx=document.getElementById("nx");nx.focus({preventScroll:true});nx.onclick=hit?goal:next;
+ const wy=document.getElementById("wy");if(wy)wy.onclick=()=>{document.getElementById("more").innerHTML=more;wy.remove()};
+ document.getElementById("ai").onclick=e=>{const t=s=>{const x=document.createElement("div");x.innerHTML=s.replace(/<sup>/g,"^").replace(/<sub>/g,"_");return x.textContent};
+  const msg=`Be my patient calculus tutor. Don't just give answers: explain visually, one small step at a time, and ask me to explain it back.\nI'm stuck on this: ${t(q)}\nThe right answer is ${t(opts[ans])}. Help me understand why.`;
+  const bad=()=>{e.target.textContent="Couldn't copy"};if(!navigator.clipboard)return bad();navigator.clipboard.writeText(msg).then(()=>{e.target.textContent="Copied. Paste it in your AI app."},bad)};
+}
+function goal(){
+ const late=new Date().getHours()>=22||new Date().getHours()<5;
+ app.innerHTML=header()+`<div class="card pop"><h2>Daily goal done 🎯</h2><p>${GOAL} cards today. Day streak: ${today().run}.</p>${late?"<p><b>It's late.</b> Sleep is when this sticks, so this is a good place to stop.</p>":"<p>This is a good place to stop. Keep going only if you still feel sharp.</p>"}<div class="row"><button class="btn" data-stop>I'm done</button><button class="btn ghost" id="kg">Keep going</button></div></div>`;
+ document.getElementById("kg").onclick=next;scrollTo(0,0);
+}
+function stopFeed(){
+ const f=F;if(f&&f.n){S.log.push({t:Date.now(),id:"feed",name:"Feed: "+PATH[f.step][0],right:f.right,n:f.n,pct:Math.round(100*f.right/f.n),xp:S.xp-f.xp0,min:Math.max(1,Math.round((Date.now()-f.t0)/60000))});if(S.log.length>500)S.log=S.log.slice(-500);save()}
+ F=null;map();
+}
+// Phone: swipe up to go to the next card. Laptop: Enter.
+let ty=null;
+document.addEventListener("touchstart",e=>{ty=e.touches[0].clientY},{passive:true});
+document.addEventListener("touchend",e=>{const n=document.getElementById("nx");if(ty!==null&&n&&app.querySelector(".fd")&&ty-e.changedTouches[0].clientY>90&&innerHeight+scrollY>=document.documentElement.scrollHeight-4)n.click();ty=null},{passive:true});
+// ---- Assignment planner: what's left, in order, with plan dates ----
+// [id, title, plan date, path step, note, checkboxes]
+const WORK=[
+["a06","06 · More derivative formulas","2026-12-30",6,"",["Practice in the app","Pass the practice quiz","Do the graded assignment"]],
+["a07","07 · Function analysis with graphs","2026-12-30",7,"",["Practice in the app","Pass the practice quiz","Do the graded assignment"]],
+["a08","08 · Function analysis with algebra","2026-12-31",8,"",["Practice in the app","Pass the practice quiz","Do the graded assignment"]],
+["a09","09 · Motion","2026-12-31",9,"",["Practice in the app","Pass the practice quiz","Do the graded assignment"]],
+["a10","10 · Slope fields","2027-01-01",10,"Finish before sunset.",["Practice in the app","Pass the practice quiz","Do the graded assignment"]],
+["s2","2nd Summative","2027-01-01",11,"Proctored. Finish before sunset.",["Review in the app","Take the exam"]],
+["a11","11 · Optimization & MVT","2027-01-02",12,"After sunset.",["Practice in the app","Pass the practice quiz","Do the graded assignment"]],
+["a12","12 · Related rates","2027-01-03",13,"",["Practice in the app","Pass the practice quiz","Do the graded assignment"]],
+["fr","Final Review","2027-01-03",14,"",["Do the Final Review"]],
+["fx","Final Exam","2027-01-04",14,"Course deadline. Opens after all coursework.",["Review in the app","Take the exam"]]];
+if(!S.done||typeof S.done!=="object")S.done={};
+const ticks=w=>w[5].map((x,i)=>!!(S.done[w[0]]||[])[i]);
+const finished=w=>ticks(w).every(x=>x);
+const nextWork=()=>WORK.find(w=>!finished(w));
+const ymd=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const daysTo=s=>Math.round((new Date(s+"T00:00")-new Date(ymd()+"T00:00"))/864e5);
+const nice=s=>new Date(s+"T00:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+function when(w){const d=daysTo(w[2]);return d<0?`<b style="color:var(--red)">Behind: planned ${nice(w[2])}</b>`:d===0?"<b>Today</b>":d===1?"Tomorrow":nice(w[2])}
+function planner(){
+ const n=nextWork(),left=WORK.filter(w=>!finished(w)),behind=left.filter(w=>daysTo(w[2])<0).length,d=daysTo("2027-01-04");
+ const card=w=>`<div class="card asg ${w===n?"now":""} ${finished(w)?"fin":""}"><div class="hud"><span>${finished(w)?"✅ Done":when(w)}</span><span>${w===n?'<span class="tag">Do this next</span>':""}</span></div><b>${w[1]}</b>${w[4]?`<div class="sm">${w[4]}</div>`:""}${w[5].map((x,i)=>`<label class="ck"><input type="checkbox" data-chk="${w[0]}:${i}" ${ticks(w)[i]?"checked":""}> ${x}</label>`).join("")}${finished(w)?"":`<div class="row"><button class="btn ghost" data-feed="${w[3]}">Practice this</button></div>`}</div>`;
+ app.innerHTML=header()+`<h2>My assignments</h2><p><b>${left.length} left</b> · ${d>0?d+" days to the deadline":d===0?"deadline is today":"the deadline has passed"}${behind?` · <b style="color:var(--red)">${behind} behind plan</b>`:""}</p><p class="sm">Go in order. If the next one is locked in Canvas, it's waiting for grading, so practice while you wait.</p>${left.map(card).join("")}${WORK.length>left.length?`<p><b>Finished</b></p>${WORK.filter(finished).map(card).join("")}`:""}<div class="row"><button class="btn ghost" data-home>Back to map</button></div>`;
+}
+function tick(box){
+ const [id,i]=box.dataset.chk.split(":"),w=WORK.find(x=>x[0]===id),was=finished(w);
+ S.done[id]=ticks(w);S.done[id][+i]=box.checked;
+ const n=nextWork();if(n)S.at=n[3];save();
+ const y=scrollY;planner();scrollTo(0,y);
+ if(!was&&finished(w)){burst(80);beep([523,659,784,1047]);toast("✅ "+w[1]+" done")}
+}
+const plannerTile=()=>{const n=nextWork();return `<button class="st boss" data-plan style="grid-column:1/-1"><span class="n">My assignments</span><span class="t">${n?"Next: "+n[1]:"All done 🎉"}</span><span>${n?WORK.filter(w=>!finished(w)).length+" left. Tap to check them off.":"Every assignment is checked off."}</span></button>`};
+
+// ---- Collectible cards (all made up for this app) ----
+const CARDS=[
+["c1","🐣","Limit Chick",0],["c2","🐢","Slow Approach",0],["c3","🐝","Chain Bee",0],["c4","🐸","Jump Break",0],["c5","🦔","Power Hedgehog",0],["c6","🐙","Many Rules",0],["c7","🐌","Creeping x",0],["c8","🦀","Sideways Slope",0],
+["r1","🦊","Product Fox",1],["r2","🦉","Quotient Owl",1],["r3","🐬","Smooth Curve",1],["r4","🦅","Tangent Hawk",1],["r5","🐺","Rate Wolf",1],
+["l1","🐉","The Derivative Dragon",2],["l2","🦄","Perfect Continuity",2],["l3","👑","Calculus Crown",2]];
+const RARE=["Common","Rare","Legendary"];
+if(!S.cards||typeof S.cards!=="object")S.cards={};
+function drop(min=0){
+ const x=Math.random(),r=Math.max(min,x<.05?2:x<.3?1:0),p=CARDS.filter(c=>c[3]===r),c=p[rn(0,p.length-1)],fresh=!S.cards[c[0]];
+ S.cards[c[0]]=(S.cards[c[0]]||0)+1;save();return {c,fresh,text:`${c[1]} ${fresh?"New":"Another"} ${RARE[c[3]].toLowerCase()}: ${c[2]}`};
+}
+function cardsView(){
+ const got=CARDS.filter(c=>S.cards[c[0]]).length;
+ app.innerHTML=header()+`<h2>Card collection</h2><p>${got} of ${CARDS.length} found. Cards come from chests (every 10 practice cards) and beaten bosses.</p><div class="deck">${CARDS.map(c=>S.cards[c[0]]?`<div class="mc r${c[3]}"><span>${c[1]}</span><b>${c[2]}</b><small>${RARE[c[3]]}${S.cards[c[0]]>1?" ×"+S.cards[c[0]]:""}</small></div>`:`<div class="mc no"><span>❓</span><b>Not found</b><small>${RARE[c[3]]}</small></div>`).join("")}</div><div class="row"><button class="btn ghost" data-home>Back to map</button></div>`;
+ scrollTo(0,0);
+}
+
+// ---- Looks: buy with coins (coins = XP earned minus XP spent, so your level never drops) ----
+const SKINS=[["paper","Notebook",0,null],["ocean","Ocean",200,["#0b7285","#66d9e8"]],["grape","Grape",500,["#6d28d9","#c4a7ff"]],["ember","Ember",900,["#c2410c","#ffa94d"]],["mint","Mint",1500,["#047857","#6ee7b7"]]];
+const coins=()=>Math.max(0,S.xp-(S.spent||0));
+const owns=id=>id==="paper"||(Array.isArray(S.owned)&&S.owned.includes(id));
+function paint(){const k=SKINS.find(s=>s[0]===S.skin),st=document.documentElement.style;if(k&&k[3])st.setProperty("--blue",`light-dark(${k[3][0]},${k[3][1]})`);else st.removeProperty("--blue")}
+function skinsView(){
+ app.innerHTML=header()+`<h2>Looks</h2><p>You have <b>${coins()} coins</b>. Every XP you earn is also a coin.</p><div class="map">${SKINS.map(([id,n,cost,c])=>`<button class="st" data-skin="${id}" ${!owns(id)&&coins()<cost?"disabled":""}><span class="t"><span class="dot" style="background:${c?c[0]:"#1d4ed8"}"></span> ${n}</span><span>${(S.skin||"paper")===id?"Wearing it":owns(id)?"Tap to wear":cost+" coins"}</span></button>`).join("")}</div><div class="row"><button class="btn ghost" data-home>Back to map</button></div>`;
+ scrollTo(0,0);
+}
+function pickSkin(id){
+ const k=SKINS.find(s=>s[0]===id);if(!k)return;
+ if(!owns(id)){if(coins()<k[2])return;S.spent=(S.spent||0)+k[2];S.owned=(Array.isArray(S.owned)?S.owned:[]).concat(id);burst(50)}
+ S.skin=id;save();paint();skinsView();
+}
+
+// ---- Boss battles and the 60-second blitz ----
+const MONSTERS=["👾","🐲","🦂","🕷️","👹","🦖","🐍","🦈","🤖","🧟","👻","🐊","🌋","🦑","💀"];
+let G=null;
+const stopGame=()=>{if(G&&G.timer)clearInterval(G.timer);G=null};
+function battle(step){stopGame();G={mode:"boss",step,pool:Qs(PATH[step][2]).concat(gens(PATH[step][2])),deck:[],hp:8,hearts:3,right:0,n:0,t0:Date.now(),xp0:S.xp};gameQ()}
+function blitz(step){
+ stopGame();G={mode:"blitz",step,pool:Qs(PATH[step][2]).concat(gens(PATH[step][2])),deck:[],right:0,n:0,t0:Date.now(),end:Date.now()+6e4,xp0:S.xp};
+ const g=G;g.timer=setInterval(()=>{if(G!==g||!app.querySelector(".gm")){clearInterval(g.timer);return}const s=Math.ceil((g.end-Date.now())/1000),el=document.getElementById("clock");if(s<=0)gameEnd();else if(el)el.textContent="⏱ "+s+"s"},200);
+ gameQ();
+}
+function gameQ(){
+ const g=G;if(!g)return;if(!g.deck.length)g.deck=shuf(g.pool);
+ let it=g.deck.pop();if(it.gen)it={...it,q:it.gen()};g.it=it;
+ const [q,opts]=it.q,order=shuf(opts.map((o,i)=>i)),boss=g.mode==="boss",p=PATH[g.step];
+ app.innerHTML=`<div class="card fd gm pop"><div class="hud">${boss?`<span>Boss: ${p[0]}</span><span aria-label="${g.hearts} hearts">${"♥".repeat(g.hearts)}${"♡".repeat(3-g.hearts)}</span>`:`<span id="clock">⏱ ${Math.max(0,Math.ceil((g.end-Date.now())/1000))}s</span><span>${g.right} right · best ${S.blitz||0}</span>`}</div>${boss?`<div class="monster" id="mon">${MONSTERS[g.step%MONSTERS.length]}</div><div class="bar hp" aria-label="Boss health ${g.hp} of 8"><i style="width:${g.hp*12.5}%"></i></div>`:""}<div class="q">${q}</div><div class="opts">${order.map(i=>`<button class="opt" data-i="${i}">${opts[i]}</button>`).join("")}</div><div id="fb"><div class="row"><button class="btn ghost" data-quit>Quit</button></div></div></div>`;
+ scrollTo(0,0);
+ app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>gameJudge(+b.dataset.i,b));
+}
+function gameJudge(pick,b){
+ const g=G,it=g.it,[q,opts,ans,why]=it.q,ok=pick===ans;
+ app.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.i===ans)x.classList.add("ok")});if(!ok)b.classList.add("no");
+ rec(it.key,ok);g.n++;today().n++;
+ if(ok){g.right++;S.xp+=10;S.miss=S.miss.filter(k=>k!==it.key);beep([660,880]);if(g.mode==="boss"){g.hp--;const m=document.getElementById("mon");m.classList.add("hit");app.querySelector(".hp i").style.width=g.hp*12.5+"%"}}
+ else{beep([220]);if(!it.gen&&!S.miss.includes(it.key))S.miss.push(it.key);if(g.mode==="boss")g.hearts--;else g.end-=3000}
+ save();
+ const over=g.mode==="boss"&&(g.hp<=0||g.hearts<=0);
+ if(g.mode==="boss"&&!ok){document.getElementById("fb").innerHTML=`<div class="why"><b style="color:var(--red)">The boss hits you.</b><br>${why}</div><div class="row"><button class="btn" id="nx">${over?"See results":"Next ↑"}</button></div>`;document.getElementById("nx").onclick=over?gameEnd:gameQ;return}
+ setTimeout(()=>{if(G===g&&app.querySelector(".gm"))over?gameEnd():gameQ()},ok?550:1100);
+}
+function gameEnd(){
+ const g=G;if(!g)return;stopGame();const p=PATH[g.step];let title,body;
+ if(g.mode==="boss"){
+  const won=g.hp<=0;
+  if(won){S.xp+=50;S.beat=Object.assign({},S.beat,{[g.step]:true});const d=drop(1);burst(120);beep([523,659,784,1047,1319]);title="Boss beaten! 🏆";body=`<p>+50 XP and a card:</p><p class="drop">${d.text}</p>`}
+  else{title="The boss got you";body=`<p>You took off ${8-g.hp} of 8 health. Practice this step, then try again.</p>`}
+ }else{
+  const best=g.right>(S.blitz||0);if(best){S.blitz=g.right;burst(100)}
+  title=best?"New record! ⚡":"Time!";body=`<p><b>${g.right}</b> right out of ${g.n} in 60 seconds. Record: ${S.blitz||0}.</p>`;
+ }
+ if(g.n)S.log.push({t:Date.now(),id:g.mode,name:(g.mode==="boss"?"Boss battle: ":"Blitz: ")+p[0],right:g.right,n:g.n,pct:Math.round(100*g.right/g.n),xp:S.xp-g.xp0,min:Math.max(1,Math.round((Date.now()-g.t0)/60000))});
+ if(S.log.length>500)S.log=S.log.slice(-500);save();
+ app.innerHTML=header()+`<div class="card pop"><h2>${title}</h2>${body}<div class="row"><button class="btn" data-${g.mode}="${g.step}">Again</button><button class="btn ghost" data-feed="${g.step}">Practice this</button><button class="btn ghost" data-home>Back to map</button></div></div>`;
+ scrollTo(0,0);
+}
+const extraTiles=()=>`<button class="st" data-boss="${at()}"><span class="n">Boss battle ${S.beat&&S.beat[at()]?"🏆":""}</span><span class="t">${MONSTERS[at()%MONSTERS.length]} ${PATH[at()][0]}</span><span>8 hits to win. 3 hearts.</span></button><button class="st" data-blitz="${at()}"><span class="n">60-second blitz</span><span class="t">⚡ Record: ${S.blitz||0}</span><span>A miss costs 3 seconds.</span></button><button class="st" data-deck><span class="n">Card collection</span><span class="t">🃏 ${CARDS.filter(c=>S.cards[c[0]]).length} of ${CARDS.length}</span><span>Chests and bosses drop them.</span></button><button class="st" data-looks><span class="n">Looks</span><span class="t">🎨 ${coins()} coins</span><span>New colors for the app.</span></button>`;
+
+app.addEventListener("click",e=>{
+ const q=s=>e.target.closest(s);let x;
+ if(q("[data-plan]"))planner();
+ else if(x=q("[data-boss]"))battle(+x.dataset.boss);
+ else if(x=q("[data-blitz]"))blitz(+x.dataset.blitz);
+ else if(q("[data-quit]")){stopGame();map()}
+ else if(q("[data-deck]"))cardsView();
+ else if(q("[data-looks]"))skinsView();
+ else if(x=q("[data-skin]"))pickSkin(x.dataset.skin);
+});
+app.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.chk)tick(e.target)});
+paint();
 map();
 }
 </script>
