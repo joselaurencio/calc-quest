@@ -71,6 +71,7 @@ sup{font-size:.7em}
 .fc{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;margin-top:12px;border:2px dashed var(--line);border-radius:14px}.fw{font-family:"Patrick Hand",cursive;font-size:clamp(32px,7vw,46px);line-height:1.1}
 .two .btn{flex:1;justify-content:center}.mt{display:grid;grid-template-columns:2fr 3fr;gap:12px;margin-top:14px}.mt>div{display:grid;gap:10px;align-content:start}.opt.sel{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
 @media(max-width:600px){.mt{gap:8px}.mt .opt{font-size:15px;padding:10px}}
+.cr ul{margin:10px 0;padding-left:22px}.cr li{margin:7px 0;font-size:18px}.cr .pic{max-width:230px}.cra{margin-top:10px;padding-top:10px;border-top:2px dashed var(--line);font-size:20px}.cr .btn{box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -155,7 +156,7 @@ const allQ=()=>L.flatMap(l=>l.qs.map((q,i)=>({q,key:l.id+":"+i,t:l.t})));
 function header(){const p=S.xp%100;return `<div class="top"><div><h1>Calc <span class="mark">Quest</span></h1><div class="lvl">Level ${lvl(S.xp)} · ${rank(S.xp)}</div><div class="bar" aria-label="XP to next level"><i style="width:${p}%"></i></div></div><div class="stats"><span class="pill">⚡ ${S.xp} XP</span><span class="pill">🔥 best streak ${S.best}</span><span class="pill">★ ${Object.values(S.stars).reduce((a,b)=>a+b,0)}/${L.length*3}</span></div></div>`}
 function map(){
  const st=L.map((l,i)=>{const s=S.stars[l.id]||0;return `<button class="st" data-go="${l.id}"><span class="n">Station ${i+1}</span><span class="t">${l.t}</span><span class="stars" aria-label="${s} of 3 stars">${"★".repeat(s)}${"☆".repeat(3-s)}</span></button>`}).join("");
- app.innerHTML=header()+`<p>Covers everything on your <b>1st Summative</b> (Unit 1: limits, continuity, derivatives, product/quotient/chain rules). Read the card, then answer. 3 hearts per run. Get 5/5 for 3 stars.</p><div class="map"><button class="st" data-words style="border-color:var(--blue)"><span class="n">Word Bank</span><span class="t">What the words mean and what to do</span><span>${V.filter(v=>v.set===1&&wl(v.id)>0).length} of ${V.filter(v=>v.set===1).length} test words learned</span></button>${st}<button class="st boss" data-go="boss"><span class="n">Boss</span><span class="t">Summative Sim: 15 mixed questions</span><span>Stuck? Tap Explain it to learn it. It counts as a miss.</span></button>${S.miss.length?`<button class="st" data-go="review"><span class="n">Review pile</span><span class="t">${S.miss.length} question${S.miss.length>1?"s":""} you missed</span><span>Clear them to master it</span></button>`:""}</div><div class="row"><button class="btn ghost" id="lg">📓 My log</button></div><p class="foot">Progress and your log are saved only in this browser. Daily habit: 1 station + review pile before your Canvas lesson. Sample questions written to match the UTHS Unit 1 topics; they're practice, not the real exam.</p>`;
+ app.innerHTML=header()+`<p>Covers everything on your <b>1st Summative</b> (Unit 1: limits, continuity, derivatives, product/quotient/chain rules). Read the card, then answer. 3 hearts per run. Get 5/5 for 3 stars.</p><div class="map"><button class="st" data-cr="0" style="background:var(--hl);color:#14213d"><span class="n" style="color:inherit">Under 10 minutes</span><span class="t">Quick review before the test</span><span>${CR.length} slides with only what you need most.</span></button><button class="st" data-words style="border-color:var(--blue)"><span class="n">Word Bank</span><span class="t">What the words mean and what to do</span><span>${V.filter(v=>v.set===1&&wl(v.id)>0).length} of ${V.filter(v=>v.set===1).length} test words learned</span></button>${st}<button class="st boss" data-go="boss"><span class="n">Boss</span><span class="t">Summative Sim: 15 mixed questions</span><span>Stuck? Tap Explain it to learn it. It counts as a miss.</span></button>${S.miss.length?`<button class="st" data-go="review"><span class="n">Review pile</span><span class="t">${S.miss.length} question${S.miss.length>1?"s":""} you missed</span><span>Clear them to master it</span></button>`:""}</div><div class="row"><button class="btn ghost" id="lg">📓 My log</button></div><p class="foot">Progress and your log are saved only in this browser. Daily habit: 1 station + review pile before your Canvas lesson. Sample questions written to match the UTHS Unit 1 topics; they're practice, not the real exam.</p>`;
 }
 let R=null;
 function startLevel(id){const l=L.find(x=>x.id===id);
@@ -192,6 +193,7 @@ function done(){const r=R,n=r.qs.length,pct=Math.round(r.right/n*100);
 }
 app.addEventListener("click",e=>{
  const w=e.target.closest("[data-word]"),wm=e.target.closest("[data-wm]"),ws=e.target.closest("[data-ws]");
+ const cr=e.target.closest("[data-cr]");if(cr){cram(+cr.dataset.cr,cr.hasAttribute("data-show"));return}
  if(w){wordPop(w.dataset.word);return}
  if(ws){wset=+ws.dataset.ws;words();return}
  if(wm){({learn,cards,do:doQuiz,match})[wm.dataset.wm]();return}
@@ -386,6 +388,36 @@ function match(){
    if(!--Q.left){const s=Math.max(1,Math.round((Date.now()-Q.t0)/1000)),best=!S.matchBest||s<S.matchBest;if(best)S.matchBest=s;S.xp+=10;save();fb.innerHTML=`<div class="why"><b>${s} second${s===1?"":"s"}, ${Q.miss} miss${Q.miss===1?"":"es"}. +10 XP</b>${best?"<br>New best time!":""}</div><div class="row"><button class="btn" data-wm="match">5 more words →</button></div>`}}
   else{Q.miss++;b.classList.add("no");setTimeout(()=>b.classList.remove("no"),600);fb.innerHTML=`<p>Not that one. Try again.</p>`}});
 }
+// ---- 10-minute review: [title, picture, points, question, answer, why] ----
+const CR=[
+["Start here: what type is it?","",["<b>\"lim\"</b> → find the height it's heading to","<b>f′, dy/dx, slope</b> → take a derivative","<b>\"average\" or \"tangent line\"</b> → slope and points","<b>\"continuous\"</b> → check for a break"],"\"Find dy/dx.\" Which type is it?","Take a derivative","dy/dx is another way to write f′(x)."],
+["Limits: plug in first","lim",["Put the number in for x.","Get a normal number? You're done.","From a graph, follow the line. Ignore the dot."],"lim<sub>x→2</sub> (x<sup>2</sup> + 1)","5","2² + 1 = 5"],
+["Got 0/0? Keep going","hole",["Factor the top and the bottom.","Cancel the matching piece.","Plug in again.","Square root? Multiply the top and bottom by the same terms with the middle sign flipped."],"lim<sub>x→5</sub> (x<sup>2</sup> − 25)/(x − 5)","10","(x − 5) cancels. That leaves x + 5, and 5 + 5 = 10."],
+["Trig limits to know","",["As x → 0, <b>sin x / x → 1</b>","As x → 0, <b>(1 − cos x)/x → 0</b>","sin(ax)/x → <b>a</b>, the number in front of x"],"lim<sub>x→0</sub> sin(3x)/x","3","It's the number in front of the x."],
+["When there's no limit","jump",["Left and right don't match → <b>does not exist</b>","A number over 0 → it shoots up or down","Try a number just left and just right to see which way."],"The left side goes to 2. The right side goes to 5. What's the limit?","Does not exist","The two sides have to match."],
+["x → ∞: biggest power wins","ha",["Same power → <b>divide the numbers in front</b>","Bigger on the bottom → <b>0</b>","Bigger on the top → <b>∞ or −∞</b>","The horizontal asymptote is y = that number."],"lim<sub>x→∞</sub> (6x<sup>2</sup> + 1)/(2x<sup>2</sup> − x)","3","Same power, so 6/2 = 3."],
+["Three kinds of breaks","va",["Factor cancels → <b>hole</b>","The two sides don't match → <b>jump</b>","Bottom is still 0 after canceling → <b>vertical asymptote</b>"],"What breaks does (x + 2) / [(x + 2)(x − 1)] have?","Hole at x = −2, asymptote at x = 1","(x + 2) cancels. (x − 1) stays on the bottom."],
+["Is it continuous?","cont",["1. f(a) exists","2. The limit exists","3. They're equal","<b>\"Find k\"</b> → plug the switch point into both pieces and set them equal."],"kx for x &lt; 3, and x + 6 for x ≥ 3. Find k so it's continuous.","k = 3","3k = 3 + 6, so 3k = 9."],
+["IVT: it can't skip a height","ivt",["Say <b>\"f is continuous on [a, b].\"</b>","Show the target is between f(a) and f(b).","So f hits the target somewhere in between."],"f is continuous, f(1) = −2 and f(4) = 3. Does f have to equal 0 somewhere?","Yes","0 is between −2 and 3."],
+["Average or exact?","sec",["<b>From 1 to 4</b> → (f(b) − f(a)) / (b − a)","<b>At x = 2</b> → take the derivative, then plug in 2","Definition: f′(x) = lim<sub>h→0</sub> [f(x + h) − f(x)] / h"],"Average rate of change of x<sup>2</sup> from 1 to 4?","5","(16 − 1)/(4 − 1) = 15/3 = 5"],
+["Basic derivatives","",["xⁿ → n·xⁿ⁻¹, and a plain number → 0","sin → cos, and cos → <b>−sin</b>","tan → sec<sup>2</sup>","eˣ → eˣ, and ln x → 1/x","Rewrite √x as x<sup>1/2</sup> first."],"Derivative of 4x<sup>3</sup> + cos x","12x<sup>2</sup> − sin x","Do one term at a time."],
+["Multiplied or divided","",["<b>Two things multiplied:</b> f′g + fg′","<b>A fraction:</b> (f′g − fg′) / g<sup>2</sup>","Write down f, g, f′ and g′ first.","Start with the derivative of the top."],"Derivative of x·eˣ","eˣ + x·eˣ","f = x, f′ = 1, g = eˣ, g′ = eˣ"],
+["Chain rule: something inside","",["Derivative of the outside","Keep the inside the same","<b>Times the derivative of the inside</b>","sin(5x) → 5cos(5x)"],"Derivative of (2x + 5)<sup>6</sup>","12(2x + 5)<sup>5</sup>","6(2x + 5)⁵ · 2"],
+["Tangent line","tan",["Point: plug x into <b>f</b>","Slope: plug x into <b>f′</b>","y − y₁ = m(x − x₁)","Horizontal tangent → set f′(x) = 0"],"Tangent line to x<sup>2</sup> at x = 1?","y − 1 = 2(x − 1)","f(1) = 1, and f′(x) = 2x, so the slope is 2."],
+["Where there's no derivative","corner",["Corner, cusp, vertical tangent or any break","Has a derivative → it's continuous","Continuous does <b>not</b> always mean it has a derivative"],"Where does |x − 2| have no derivative?","x = 2","That's where its corner is."],
+["Let your TI-84 check you","",["<b>Derivative:</b> MATH → 8 at x = 2. Then plug 2 into each answer choice.","<b>Limit:</b> put it in Y=, open the table, try 2.999 and 3.001.","<b>Limit at ∞:</b> try 1000000.","Use RADIAN, and put parentheses around the top and the bottom."],"The table shows 2E-6 when x is 1000000. What's the limit?","0","2E-6 means 0.000002."]
+];
+let crT=0,crTimer=0;
+function cram(i,shown){
+ if(!crT||(i===0&&!shown))crT=Date.now();clearInterval(crTimer);
+ if(i>=CR.length){const m=Math.max(1,Math.round((Date.now()-crT)/60000));crT=0;
+  app.innerHTML=header()+`<div class="card pop"><h2>That's all of it!</h2><p>${CR.length} slides in about ${m} minute${m===1?"":"s"}. Now see what stuck.</p><div class="row"><button class="btn" data-go="boss">Try the Boss</button><button class="btn ghost" data-cr="0">Go through it again</button><button class="btn ghost" data-home>Back to map</button></div></div>`;scrollTo(0,0);return}
+ const c=CR[i];
+ app.innerHTML=`<div class="card cr"><div class="hud"><span>${i+1} of ${CR.length}</span><span id="crc"></span></div><div class="bar" style="max-width:none"><i style="width:${100*(i+1)/CR.length}%"></i></div><h2 style="margin:16px 0 4px">${c[0]}</h2>${pic(c[1])}<ul>${c[2].map(x=>`<li>${x}</li>`).join("")}</ul><div class="ph"><b>Try it:</b> ${c[3]}${shown?`<div class="cra"><b>${c[4]}</b><br><span class="sm">${c[5]}</span></div>`:""}</div><div class="row two"><button class="btn ghost" data-cr="${i-1}" ${i?"":"disabled"}>← Back</button><button class="btn" id="crn" data-cr="${shown?i+1:i}" ${shown?"":"data-show"}>${shown?(i<CR.length-1?"Next →":"Finish"):"Show answer"}</button></div><button class="btn ghost" data-home>Stop</button></div>`;
+ const tick=()=>{const e=document.getElementById("crc");if(!e){clearInterval(crTimer);return}const s=Math.floor((Date.now()-crT)/1000);e.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")+" of 10:00"};tick();crTimer=setInterval(tick,1000);
+ document.getElementById("crn").focus({preventScroll:true});if(!shown)scrollTo(0,0);
+}
+document.addEventListener("keydown",e=>{if(!app.querySelector(".cr"))return;if(e.key==="ArrowRight")document.getElementById("crn").click();if(e.key==="ArrowLeft")app.querySelector("[data-cr]:not([disabled])").id!=="crn"&&app.querySelector("[data-cr]").click()});
 map();
 }
 </script>
