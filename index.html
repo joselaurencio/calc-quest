@@ -676,7 +676,7 @@ function tick(box){
  const y=scrollY;planner();scrollTo(0,y);
  if(!was&&finished(w)){burst(80);beep([523,659,784,1047]);toast("✅ "+w[1]+" done")}
 }
-const plannerTile=()=>{const n=nextWork();return `<button class="st boss" data-plan style="grid-column:1/-1"><span class="n">My assignments</span><span class="t">${n?"Next: "+n[1]:"All done 🎉"}</span><span>${n?WORK.filter(w=>!finished(w)).length+" left. Tap to check them off.":"Every assignment is checked off."}</span></button>`};
+const plannerTile=()=>{const n=nextWork();return `<a class="st" href="storm.html" style="grid-column:1/-1;text-decoration:none;color:inherit"><span class="n">Lessons + arcade game</span><span class="t">Slope Storm ⚡</span><span>29 step-by-step lessons, then blast the problems.</span></a><button class="st boss" data-plan style="grid-column:1/-1"><span class="n">My assignments</span><span class="t">${n?"Next: "+n[1]:"All done 🎉"}</span><span>${n?WORK.filter(w=>!finished(w)).length+" left. Tap to check them off.":"Every assignment is checked off."}</span></button>`};
 
 // ---- Collectible cards (all made up for this app) ----
 const CARDS=[
